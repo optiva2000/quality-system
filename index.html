@@ -1,484 +1,1176 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="night">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>OPTIVA Q AI V.1</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>
-:root,:root[data-theme="night"]{--bg:#0B0B0F;--surface:#14141A;--surface-2:#1C1C24;--text:#FAFAFA;--muted:#D9D9D9;--accent:#D4AF37;--accent-contrast:#0B0B0F;--border:rgba(212,175,55,.35)}
-:root[data-theme="normal"]{--bg:#FAFAFA;--surface:#FFFFFF;--surface-2:#F0F0F2;--text:#0B0B0F;--muted:#3A3A42;--accent:#0B0B0F;--accent-contrast:#FAFAFA;--border:rgba(11,11,15,.22)}
-*{box-sizing:border-box;font-family:"Montserrat",system-ui,sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s}
-.container{max-width:820px;margin:0 auto;padding:20px 16px 60px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;flex-wrap:wrap}
-.brand-logo-img{height:56px;width:auto;display:block;object-fit:contain}
-.brand-fallback{font-weight:800;letter-spacing:3px}
-.brand-ver{font-size:10px;letter-spacing:2px;color:var(--muted)}
-.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--border);background:var(--surface-2)}
-.pill.offline{border-color:#e05353;color:#ff8a8a}.pill.online{border-color:#2ea043;color:#6ee787}
-button,input,select{border-radius:8px;padding:10px 12px;font-size:13px}
-input,select{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);margin:6px 0}
-button{background:var(--accent);color:var(--accent-contrast);border:none;font-weight:700;cursor:pointer}
-button.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
-button.wide{width:100%}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.hidden{display:none!important}
-.row{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:8px;flex-wrap:wrap}
-.row input[type=text]{margin:0;flex:1;min-width:140px}.row input[type=checkbox]{width:auto;margin:0}
-.row select{width:auto;margin:0}
-.badge{display:inline-flex;padding:5px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:700}
-.tag{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
-.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
-label{font-size:12px;color:var(--muted)}
-.or{text-align:center;font-size:11px;color:var(--muted);margin:10px 0}
-.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.opts button{text-align:left}
-.thumb{height:48px;border-radius:6px;border:1px solid var(--border);vertical-align:middle}
-.vio{font-size:12px;color:var(--muted);margin-top:6px;width:100%}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPTIVA Q AI V.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    :root[data-theme="night"] {
+      --bg: #0B0B0F;
+      --surface: #14141A;
+      --surface-2: #1C1C24;
+      --text: #FAFAFA;
+      --muted: #D9D9D9;
+      --accent: #D4AF37;
+      --accent-contrast: #0B0B0F;
+      --border: rgba(212, 175, 55, 0.35);
+    }
+
+    :root[data-theme="normal"] {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-2: #F0F0F2;
+      --text: #0B0B0F;
+      --muted: #3A3A42;
+      --accent: #0B0B0F;
+      --accent-contrast: #FAFAFA;
+      --border: rgba(11, 11, 15, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-img {
+      height: 40px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 3px;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .pill.offline {
+      border-color: #e05353;
+      color: #ff8a8a;
+    }
+
+    .pill.online {
+      border-color: #2ea043;
+      color: #6ee787;
+    }
+
+    button, input, select {
+      font-family: "Montserrat", sans-serif;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin: 6px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .visual-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .item-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .item-top input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      margin: 0;
+    }
+
+    .item-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .item-meta select {
+      width: auto;
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .evidence-thumb {
+      max-width: 150px;
+      max-height: 100px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: block;
+    }
+
+    .analysis-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-<header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px">
-    <img id="logo" class="brand-logo-img" src="./optiva-logo-night.png" alt="OPTIVA" onerror="this.style.display='none';document.getElementById('logo-fb').classList.remove('hidden')" />
-    <span id="logo-fb" class="brand-fallback hidden">OPTIVA</span>
-    <span class="brand-ver">Q AI V.1</span>
+  <div class="container">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <img
+          id="optiva-logo-img"
+          class="brand-logo-img"
+          src="./optiva-logo-night.png"
+          alt="OPTIVA"
+          onload="this.style.display='block'"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <div class="brand-title">OPTIVA</div>
+          <div class="brand-sub">OPTIMIZE VALUE • Q AI V.1</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <span id="net-status" class="pill online">ONLINE</span>
+        <span id="header-visual-id" class="visual-badge">Visual ID: OPT-001</span>
+        <button id="theme-btn" class="secondary" onclick="toggleTheme()">Normal Mode</button>
+        <button id="sync-btn" class="secondary hidden" onclick="syncOfflineQueue()">Sync Now</button>
+        <button id="logout-btn" class="secondary hidden" onclick="logout()">Log Out</button>
+      </div>
+    </header>
+
+    <!-- AUTH SECTION -->
+    <section id="auth-section" class="grid-2">
+      <div class="card">
+        <h2>Sign Up</h2>
+        <input id="su-username" type="text" placeholder="User Name" />
+        <input id="su-gmail" type="email" placeholder="Gmail" />
+        <input id="su-password" type="password" placeholder="Password" />
+        <input id="su-password-confirm" type="password" placeholder="Password Confirm" />
+        <button onclick="handleSignUp()">Sign Up & Create Sheet</button>
+        <div id="auth-status" class="status-banner"></div>
+      </div>
+
+      <div class="card">
+        <h2>Log In</h2>
+        <input id="li-identifier" type="text" placeholder="User Name or Gmail" />
+        <input id="li-password" type="password" placeholder="Password" />
+        <button onclick="handleLogIn()">Log In</button>
+      </div>
+    </section>
+
+    <!-- MAIN USER INTERFACE -->
+    <main id="main-section" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-weight:700;font-size:15px;">Welcome, <span id="user-display-name"></span></div>
+          <div id="user-sheet-info" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
+        </div>
+        <div id="user-visual-chip" class="visual-badge">Visual ID: OPT-001</div>
+      </div>
+
+      <!-- COLLAPSIBLE TOP TABS -->
+      <div class="tabs">
+        <button id="tab-btn-audit" class="secondary" onclick="toggleMainTab('audit')">Audit</button>
+        <button id="tab-btn-history" class="secondary" onclick="toggleMainTab('history')">History Logs</button>
+        <button id="tab-btn-settings" class="secondary" onclick="toggleMainTab('settings')">Settings</button>
+      </div>
+
+      <!-- 1. AUDIT SECTION (COLLAPSIBLE SUB-PANELS) -->
+      <div id="tab-audit" class="hidden">
+        <!-- CREATE BRAND -->
+        <div class="card">
+          <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-create-brand')">
+            + Create Brand
+          </button>
+          <div id="panel-create-brand" class="hidden" style="margin-top:12px;">
+            <input id="brand-name" type="text" placeholder="Brand Name" />
+            <select id="brand-category">
+              <option value="Cafe">Cafe</option>
+              <option value="Restaurant">Restaurant</option>
+              <option value="Center Kitchen">Center Kitchen</option>
+              <option value="Factory">Factory</option>
+            </select>
+            <button onclick="createBrand()">Save Brand</button>
+            <div id="brand-status" class="status-banner"></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label style="font-size:12px;color:var(--muted);">Active Brand</label>
+            <select id="selected-brand"></select>
+          </div>
+        </div>
+
+        <!-- CREATE CHECKLIST -->
+        <div class="card">
+          <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-create-checklist')">
+            + Create Checklist (MCQ & Optional PDF)
+          </button>
+          <div id="panel-create-checklist" class="hidden" style="margin-top:12px;">
+            <div class="item-box">
+              <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Multiple Choice Questions (Brand & Operations)</div>
+
+              <label style="font-size:12px;color:var(--muted);">1. Storage & Temperature Operations</label>
+              <select id="mcq-storage">
+                <option value="cold_freezer">Chillers, Freezers & Dry Storage</option>
+                <option value="chiller_only">Chillers & Ambient Storage Only</option>
+                <option value="dry_only">Dry & Packaged Storage Only</option>
+              </select>
+
+              <label style="font-size:12px;color:var(--muted);">2. Preparation, Cooking & Reheating</label>
+              <select id="mcq-prep">
+                <option value="full_prep">Raw Prep, Cooking, Cooling & Reheating</option>
+                <option value="light_prep">Light Prep & Hot/Cold Beverages</option>
+                <option value="bulk_line">High-Volume / Production Line</option>
+              </select>
+
+              <label style="font-size:12px;color:var(--muted);">3. Receiving, Allergens & Sanitation Focus</label>
+              <select id="mcq-focus">
+                <option value="full_haccp">Full Receiving, Allergens, CCP & Sanitation</option>
+                <option value="daily_hygiene">Daily Hygiene, Sanitizer & FIFO</option>
+              </select>
+
+              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">Reference PDF (Optional)</label>
+              <input id="ref-pdf-input" type="file" accept="application/pdf" onchange="handlePdfSelection(event)" />
+              <div id="ref-pdf-status" style="font-size:11px;color:var(--muted);">No PDF attached (Optional).</div>
+
+              <button style="margin-top:10px;" onclick="generateChecklistFromMcq()">Generate Scored Checklist</button>
+            </div>
+
+            <div class="controls" style="margin-bottom:10px;">
+              <button class="secondary" onclick="addChecklistItem()">+ Add Item</button>
+              <button onclick="finalizeChecklist()">Finalize & Save Checklist</button>
+            </div>
+
+            <div id="checklist-list"></div>
+            <div id="checklist-status" class="status-banner"></div>
+          </div>
+        </div>
+
+        <!-- RUN AUDIT -->
+        <div class="card">
+          <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-run-audit')">
+            + Run Audit & Auto Analysis
+          </button>
+          <div id="panel-run-audit" class="hidden" style="margin-top:12px;">
+            <div id="audit-execution-list"></div>
+            <button onclick="submitAudit()">Submit Audit & Analyze Branch</button>
+            <div id="audit-summary" class="status-banner" style="font-weight:700;color:var(--text);"></div>
+            <div id="audit-analysis"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. HISTORY LOGS -->
+      <div id="tab-history" class="card hidden">
+        <h3>History Logs</h3>
+        <div id="history-container"></div>
+      </div>
+
+      <!-- 3. SETTINGS -->
+      <div id="tab-settings" class="card hidden">
+        <h3>Settings</h3>
+        <label style="font-size:12px;color:var(--muted);">User Name</label>
+        <input id="set-username" type="text" placeholder="New User Name" />
+
+        <label style="font-size:12px;color:var(--muted);">Password</label>
+        <input id="set-password" type="password" placeholder="New Password (leave empty to keep)" />
+
+        <label style="font-size:12px;color:var(--muted);">Visual ID</label>
+        <input id="set-visual-id" type="text" placeholder="e.g. OPT-GOLD-09" />
+
+        <button onclick="saveSettings()">Save Changes</button>
+        <div id="settings-status" class="status-banner"></div>
+      </div>
+    </main>
   </div>
-  <div class="controls">
-    <span id="net" class="pill online">ONLINE</span>
-    <span id="hdr-vid" class="badge hidden"></span>
-    <button id="theme-btn" class="secondary" onclick="toggleTheme()">Normal Mode</button>
-    <button id="sync-btn" class="secondary hidden" onclick="sync(true)">Sync Now</button>
-    <button id="logout-btn" class="secondary hidden" onclick="logout()">Log Out</button>
-  </div>
-</header>
 
-<section id="auth">
-  <div class="card">
-    <button class="wide" onclick="googleIn()">Continue with Google</button>
-    <div class="or">Works on any device · creates & restores your Google Sheet in YOUR Drive</div>
-    <div id="g-s" class="status"></div>
-  </div>
-  <div class="grid-2">
-    <div class="card"><h2>Sign Up</h2>
-      <input id="su-u" type="text" placeholder="User Name" autocomplete="username" />
-      <input id="su-g" type="email" placeholder="Gmail" autocomplete="email" />
-      <input id="su-p" type="password" placeholder="Password (min 6)" autocomplete="new-password" />
-      <input id="su-c" type="password" placeholder="Password Confirm" autocomplete="new-password" />
-      <button onclick="signUp()">Sign Up & Create Sheet</button><div id="su-s" class="status"></div></div>
-    <div class="card"><h2>Log In</h2>
-      <input id="li-i" type="text" placeholder="User Name or Gmail" autocomplete="username" />
-      <input id="li-p" type="password" placeholder="Password" autocomplete="current-password" />
-      <button onclick="logIn()">Log In</button><div id="li-s" class="status"></div>
-      <div class="status">Password login works on devices where you already signed in (also offline). On a new device use Continue with Google.</div></div>
-  </div>
-</section>
-
-<main id="main" class="hidden">
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><b>Welcome, <span id="who"></span></b><div id="sheet-info" class="status"></div></div>
-    <div id="vid-chip" class="badge"></div>
-  </div>
-  <div class="tabs">
-    <button id="tb-audit" onclick="switchTab('audit')">Audit</button>
-    <button id="tb-history" class="secondary" onclick="switchTab('history')">History Logs</button>
-    <button id="tb-settings" class="secondary" onclick="switchTab('settings')">Settings</button>
-  </div>
-
-  <div id="tab-audit">
-    <div class="card"><h3>Create Brand</h3>
-      <input id="b-name" type="text" placeholder="Brand Name" />
-      <select id="b-cat"><option>Cafe</option><option>Restaurant</option><option>Center Kitchen</option><option>Factory</option></select>
-      <button onclick="createBrand()">Create Brand</button><div id="b-s" class="status"></div>
-      <label>Selected Brand</label><select id="b-sel" onchange="onBrandChange()"></select></div>
-
-    <div class="card"><h3>Audit Checklist (AI Quiz → Edit → Finalize)</h3>
-      <div class="controls" style="margin-bottom:10px">
-        <button onclick="startQuiz()">Start AI Quiz</button>
-        <button class="secondary" onclick="addItem()">+ Add Item</button>
-        <button class="secondary" onclick="useTemplate()">Use Template</button>
-        <button onclick="finalize()">Finalize Checklist</button></div>
-      <div id="quiz-box"></div>
-      <div id="cl-list"></div><div id="cl-s" class="status"></div></div>
-
-    <div class="card"><h3>Run Audit</h3>
-      <div id="run-list"></div>
-      <button onclick="submitAudit()">Submit Audit</button>
-      <div id="a-sum" class="status" style="font-weight:700;color:var(--text)"></div><div id="a-vio" class="status"></div></div>
-  </div>
-
-  <div id="tab-history" class="card hidden"><h3>History Logs</h3><div id="hist"></div></div>
-
-  <div id="tab-settings" class="card hidden"><h3>Settings</h3>
-    <label>User Name</label><input id="s-u" type="text" />
-    <label>Password (for password login on this device)</label><input id="s-p" type="password" placeholder="New Password (leave empty to keep)" autocomplete="new-password" />
-    <label>Visual ID</label><input id="s-v" type="text" placeholder="e.g. OPT-GOLD-09" />
-    <button onclick="saveSettings()">Save Changes</button><div id="s-s" class="status"></div></div>
-</main>
-</div>
-
-<script>
-/* ===== CONFIG ===== */
+  <script>
+    window.OPTIVA_GAS_WEBAPP_URL = window.OPTIVA_GAS_WEBAPP_URL || "https://script.google.com/macros/s/AKfycbzhAjEbZMHdmWu8SW-hvwnSN88C3LcDOx9083ZI0OFkC6E0Yjcw666pNQpA04oZLasNsg/exec";
+    // Optional: set Gemini API key if calling Gemini directly from browser
+    window.OPTIVA_GEMINI_API_KEY = window.OPTIVA_GEMINI_API_KEY || "";
+    
 const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleusercontent.com';
-const AI_URL    = "https://script.google.com/macros/s/AKfycbzhAjEbZMHdmWu8SW-hvwnSN88C3LcDOx9083ZI0OFkC6E0Yjcw666pNQpA04oZLasNsg/exec";
-const SCOPES = "openid email profile https://www.googleapis.com/auth/drive.file";
-const TABS = ["Profile","Brands","Checklists","Audits","AuditItems"];
-const MAXQ = 8;
-const K = { state:"optiva_qai_v2_state", theme:"optiva_qai_v1_theme", photos:"optiva_qai_v2_photos" };
-const LOGOS = { night:"./optiva-logo-night.png", normal:"./optiva-logo-normal.png" };
-const $ = id => document.getElementById(id);
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
-const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.round(Number(n)) || a));
 
-let state = (() => { try { return Object.assign({current:null,users:{}}, JSON.parse(localStorage.getItem(K.state)||"{}")); } catch { return {current:null,users:{}}; } })();
-const save = () => { try { localStorage.setItem(K.state, JSON.stringify(state)); } catch { alert("Device storage is full."); } };
-const cu = () => state.users[state.current] || null;
-const getPhotos = () => { try { return JSON.parse(localStorage.getItem(K.photos)||"{}"); } catch { return {}; } };
-const setPhotos = p => { try { localStorage.setItem(K.photos, JSON.stringify(p)); return true; } catch { return false; } };
-let auditAnswers = {}, quiz = null;
+    const LOGO_PATHS = {
+      night: "./optiva-logo-night.png",
+      normal: "./optiva-logo-normal.png"
+    };
 
-/* ---------- Google auth + APIs ---------- */
-let tok = null, tokExp = 0;
-function getToken(o = {}) {
-  return new Promise((res, rej) => {
-    if (!o.force && tok && Date.now() < tokExp - 60000) return res(tok);
-    if (!navigator.onLine) return rej(new Error("You are offline."));
-    if (!CLIENT_ID) return rej(new Error("CLIENT_ID is not set in index.html."));
-    if (!(window.google && google.accounts && google.accounts.oauth2)) return rej(new Error("Google script not loaded."));
-    const c = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: SCOPES, login_hint: o.hint || undefined,
-      callback: r => { if (r.error) return rej(new Error(r.error)); tok = r.access_token; tokExp = Date.now() + r.expires_in * 1000; res(tok); },
-      error_callback: e => rej(new Error(e.type || "Google popup was closed or blocked."))
-    });
-    c.requestAccessToken({ prompt: o.prompt || "" });
-  });
-}
-async function gapi(url, opt = {}) {
-  for (let t = 0; t < 2; t++) {
-    const T = await getToken();
-    const r = await fetch(url, Object.assign({}, opt, { headers: { Authorization: "Bearer " + T, "Content-Type": "application/json" } }));
-    if (r.status === 401) { tok = null; continue; }
-    if (!r.ok) throw new Error((await r.text()).slice(0, 200));
-    return r.json();
-  }
-  throw new Error("Google authorization failed.");
-}
-const userinfo = () => gapi("https://www.googleapis.com/oauth2/v3/userinfo");
-const sheetsUrl = id => "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(id);
-async function createSheet(name) {
-  const s = await gapi("https://sheets.googleapis.com/v4/spreadsheets", { method: "POST", body: JSON.stringify({ properties: { title: name }, sheets: TABS.map(t => ({ properties: { title: t } })) }) });
-  await gapi("https://www.googleapis.com/drive/v3/files/" + s.spreadsheetId, { method: "PATCH", body: JSON.stringify({ appProperties: { optivaQai: "1" } }) });
-  return s.spreadsheetId;
-}
-async function findSheet() {
-  const q = encodeURIComponent("appProperties has { key='optivaQai' and value='1' } and trashed=false and mimeType='application/vnd.google-apps.spreadsheet'");
-  const r = await gapi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=createdTime`);
-  return r.files && r.files[0] || null;
-}
-const tabsOk = {};
-async function ensureTabs(id) {   // adds tabs missing in sheets created by older versions
-  if (tabsOk[id]) return;
-  const m = await gapi(sheetsUrl(id) + "?fields=sheets.properties.title");
-  const have = m.sheets.map(s => s.properties.title), miss = TABS.filter(t => !have.includes(t));
-  if (miss.length) await gapi(sheetsUrl(id) + ":batchUpdate", { method: "POST", body: JSON.stringify({ requests: miss.map(t => ({ addSheet: { properties: { title: t } } })) }) });
-  tabsOk[id] = 1;
-}
-async function uploadPhoto(dataUrl, name) {
-  const T = await getToken(), blob = await (await fetch(dataUrl)).blob(), fd = new FormData();
-  fd.append("metadata", new Blob([JSON.stringify({ name, mimeType: "image/jpeg", appProperties: { optivaQai: "photo" } })], { type: "application/json" }));
-  fd.append("file", blob);
-  const r = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { Authorization: "Bearer " + T }, body: fd });
-  if (!r.ok) throw new Error("Photo upload failed");
-  return (await r.json()).id;
-}
-async function uploadPending(u) {
-  const ph = getPhotos();
-  for (const a of u.audits) for (const it of (a.items || [])) if (it.photo && !it.photoId && ph[it.photo]) {
-    it.photoId = await uploadPhoto(ph[it.photo], `Optiva_${a.brandName}_${String(a.createdAt).slice(0, 10)}_${String(it.itemId).slice(0, 4)}.jpg`);
-    it.photoUrl = "https://drive.google.com/file/d/" + it.photoId + "/view"; save();
-  }
-}
-async function pushSheet(u) {
-  await ensureTabs(u.sheetId); await uploadPending(u);
-  const rows = {
-    Profile: [["username", u.username], ["gmail", u.gmail], ["visualId", u.visualId]],
-    Brands: [["id","name","category","createdAt","qa"], ...u.brands.map(b => [b.id, b.name, b.category, b.createdAt, JSON.stringify(b.qa || [])])],
-    Checklists: [["brandId","itemId","area","title","maxScore","finalized"], ...Object.entries(u.checklists).flatMap(([bid, r]) => r.items.map(i => [bid, i.id, i.area || "General", i.title, i.max || 3, r.finalized ? "yes" : "no"]))],
-    Audits: [["id","brandId","brandName","category","scorePct","got","total","visualId","createdAt"], ...u.audits.map(a => [a.id, a.brandId, a.brandName, a.category, a.scorePct, a.got, a.total, a.visualId, a.createdAt])],
-    AuditItems: [["auditId","itemId","area","title","score","maxScore","photoId","photoUrl"], ...u.audits.flatMap(a => (a.items || []).map(i => [a.id, i.itemId, i.area, i.title, i.score, i.max, i.photoId || "", i.photoUrl || ""]))]
-  };
-  const base = sheetsUrl(u.sheetId) + "/values";
-  await gapi(base + ":batchClear", { method: "POST", body: JSON.stringify({ ranges: TABS }) });
-  await gapi(base + ":batchUpdate", { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data: TABS.map(t => ({ range: t + "!A1", values: rows[t] })) }) });
-}
-const tbl = v => { const h = v[0] || []; return v.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
-async function pullSheet(sheetId) {
-  await ensureTabs(sheetId);
-  const r = await gapi(sheetsUrl(sheetId) + "/values:batchGet?" + TABS.map(t => "ranges=" + t).join("&"));
-  const [P, B, C, A, AI] = r.valueRanges.map(v => v.values || []);
-  const prof = Object.fromEntries(P.map(x => [x[0], x[1]])), checklists = {}, items = {};
-  tbl(C).forEach(x => { const c = checklists[x.brandId] || (checklists[x.brandId] = { items: [], finalized: x.finalized === "yes" }); c.items.push({ id: x.itemId || uid(), area: x.area || "General", title: x.title, max: clamp(x.maxScore || 3, 1, 5) }); });
-  tbl(AI).forEach(x => (items[x.auditId] = items[x.auditId] || []).push({ itemId: x.itemId, area: x.area, title: x.title, score: Number(x.score) || 0, max: Number(x.maxScore) || 1, photo: "", photoId: x.photoId, photoUrl: x.photoUrl }));
-  return { prof, checklists,
-    brands: tbl(B).map(x => { let qa = []; try { qa = JSON.parse(x.qa || "[]"); } catch {} return { id: x.id, name: x.name, category: x.category || "Cafe", createdAt: x.createdAt, qa }; }),
-    audits: tbl(A).map(x => ({ id: x.id, brandId: x.brandId, brandName: x.brandName, category: x.category, scorePct: Number(x.scorePct || x.score) || 0, got: Number(x.got) || 0, total: Number(x.total) || 0, visualId: x.visualId, createdAt: x.createdAt, items: items[x.id] || [] })) };
-}
-let syncing = false;
-async function sync(manual) {
-  const u = cu(); if (!u || !u.dirty || syncing || !navigator.onLine) return;
-  syncing = true; const r0 = u.rev;
-  try { await pushSheet(u); if (u.rev === r0) u.dirty = false; save(); }
-  catch (e) { if (manual) alert("Sync failed: " + e.message); }
-  syncing = false; updNet(); renderHistory();
-}
-function touch() { const u = cu(); u.dirty = true; u.rev = (u.rev || 0) + 1; save(); updNet(); sync(); }
-function updNet() {
-  const on = navigator.onLine, n = $("net"), u = cu(), d = !!(u && u.dirty);
-  n.textContent = !on ? "OFFLINE MODE" : d ? "ONLINE · UNSYNCED" : "ONLINE"; n.className = "pill " + (on ? "online" : "offline");
-  $("sync-btn").classList.toggle("hidden", !(d && on));
-}
+    const STORAGE_KEYS = {
+      state: "optiva_q_ai_v1_state",
+      queue: "optiva_q_ai_v1_offline_queue",
+      theme: "optiva_q_ai_v1_theme"
+    };
 
-/* ---------- theme ---------- */
-function applyTheme(t) {
-  document.documentElement.dataset.theme = t; localStorage.setItem(K.theme, t);
-  $("theme-btn").textContent = t === "night" ? "Normal Mode" : "Night Mode";
-  const l = $("logo"); l.style.display = "block"; $("logo-fb").classList.add("hidden"); l.src = LOGOS[t];
-}
-function toggleTheme() { applyTheme(document.documentElement.dataset.theme === "night" ? "normal" : "night"); }
+    const defaultState = {
+      currentUser: null,
+      users: [],
+      brands: [],
+      checklists: {},
+      audits: []
+    };
 
-/* ---------- auth ---------- */
-const genVid = n => "OPT-" + (n || "USR").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4).padEnd(4, "X") + "-" + Math.floor(100 + Math.random() * 900);
-async function hashPw(p, saltB64) {
-  const salt = saltB64 ? Uint8Array.from(atob(saltB64), c => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16));
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveBits"]);
-  const b = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, k, 256);
-  return { hash: btoa(String.fromCharCode(...new Uint8Array(b))), salt: btoa(String.fromCharCode(...salt)) };
-}
-function newUser(info, username, sheetId) {
-  return { id: info.sub, username, gmail: info.email.toLowerCase(), visualId: genVid(username), sheetId, passHash: "", salt: "", brands: [], checklists: {}, audits: [], dirty: true, rev: 1 };
-}
-function enter(u) { state.users[u.id] = u; state.current = u.id; save(); render(); sync(); }
-async function googleIn() {
-  const s = $("g-s"); s.textContent = "Opening Google…";
-  try {
-    await getToken({ prompt: "select_account", force: true });
-    const info = await userinfo(); let u = state.users[info.sub];
-    const f = (!u || !u.dirty) ? await findSheet() : null;
-    if (f) {
-      const d = await pullSheet(f.id);
-      u = Object.assign(u || newUser(info, d.prof.username || info.name || info.email.split("@")[0], f.id), { sheetId: f.id, username: d.prof.username || (u && u.username) || info.email.split("@")[0], visualId: d.prof.visualId || (u && u.visualId), brands: d.brands, checklists: d.checklists, audits: d.audits, dirty: false });
-    } else if (!u) {
-      const name = (info.name || info.email.split("@")[0]).trim();
-      u = newUser(info, name, await createSheet("Optiva_Q_AI_V1_" + name));
+    let state = loadState();
+    let attachedPdfMeta = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.state);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
     }
-    s.textContent = ""; enter(u);
-  } catch (e) { s.textContent = e.message; }
-}
-async function signUp() {
-  const username = $("su-u").value.trim(), gmail = $("su-g").value.trim().toLowerCase(), p = $("su-p").value, c = $("su-c").value, s = $("su-s");
-  if (!username || !gmail || !p || !c) return s.textContent = "Please fill all fields.";
-  if (!/^[^\s@]+@gmail\.com$/.test(gmail)) return s.textContent = "Enter a valid Gmail address.";
-  if (p.length < 6) return s.textContent = "Password must be at least 6 characters.";
-  if (p !== c) return s.textContent = "Passwords do not match.";
-  if (Object.values(state.users).some(u => u.username.toLowerCase() === username.toLowerCase() || u.gmail === gmail)) return s.textContent = "User Name or Gmail already exists on this device.";
-  s.textContent = "Connecting to Google…";
-  try {
-    await getToken({ prompt: "select_account", hint: gmail, force: true });
-    const info = await userinfo();
-    if (info.email.toLowerCase() !== gmail) return s.textContent = "Please pick the Google account " + gmail + ".";
-    if (await findSheet()) return s.textContent = "This Google account already has an Optiva account. Use Continue with Google.";
-    const u = newUser(info, username, await createSheet("Optiva_Q_AI_V1_" + username));
-    const h = await hashPw(p); u.passHash = h.hash; u.salt = h.salt;
-    s.textContent = ""; enter(u);
-  } catch (e) { s.textContent = e.message; }
-}
-async function logIn() {
-  const id = $("li-i").value.trim().toLowerCase(), p = $("li-p").value, s = $("li-s");
-  const u = Object.values(state.users).find(x => x.username.toLowerCase() === id || x.gmail === id);
-  if (!u) return s.textContent = "Not found on this device. Use Continue with Google.";
-  if (!u.passHash) return s.textContent = "No password set. Use Continue with Google, then set one in Settings.";
-  const h = await hashPw(p, u.salt);
-  if (h.hash !== u.passHash) return s.textContent = "Invalid credentials.";
-  s.textContent = ""; enter(u);
-}
-function logout() {
-  if (cu() && cu().dirty && !confirm("You have unsynced changes. They stay on this device and sync next time. Log out?")) return;
-  state.current = null; tok = null; quiz = null; save();
-  ["main", "logout-btn", "hdr-vid", "sync-btn"].forEach(i => $(i).classList.add("hidden")); $("auth").classList.remove("hidden"); updNet();
-}
 
-/* ---------- render ---------- */
-function render() {
-  const u = cu(); if (!u) return;
-  $("auth").classList.add("hidden"); $("main").classList.remove("hidden"); $("logout-btn").classList.remove("hidden"); $("hdr-vid").classList.remove("hidden");
-  $("who").textContent = u.username;
-  $("sheet-info").innerHTML = `Your Google Sheet: <a style="color:var(--accent)" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(u.sheetId)}">Optiva_Q_AI_V1_${esc(u.username)}</a> (${esc(u.gmail)})`;
-  $("vid-chip").textContent = $("hdr-vid").textContent = "Visual ID: " + u.visualId;
-  $("s-u").value = u.username; $("s-v").value = u.visualId;
-  refreshBrands(); onBrandChange(); renderHistory(); updNet();
-}
-const brandId = () => $("b-sel").value;
-const curBrand = () => cu().brands.find(x => x.id === brandId());
-function refreshBrands(sel) {
-  const s = $("b-sel"); s.innerHTML = cu().brands.map(b => `<option value="${esc(b.id)}">${esc(b.name)} — ${esc(b.category)}</option>`).join("");
-  if (sel) s.value = sel;
-}
-function onBrandChange() { auditAnswers = {}; quiz = null; $("quiz-box").innerHTML = ""; renderChecklist(); renderRun(); }
-function createBrand() {
-  const name = $("b-name").value.trim(), category = $("b-cat").value; if (!name) return alert("Enter Brand Name.");
-  const b = { id: uid(), name, category, createdAt: new Date().toISOString(), qa: [] };
-  cu().brands.push(b); $("b-name").value = ""; refreshBrands(b.id); onBrandChange(); touch();
-  $("b-s").textContent = navigator.onLine ? `Brand "${name}" saved. Next: Start AI Quiz.` : "Saved offline — will sync when you are back online.";
-}
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
+    }
 
-/* ---------- AI quiz → checklist ---------- */
-async function aiCall(payload) {
-  if (!AI_URL) throw new Error("AI_URL is not set.");
-  if (!navigator.onLine) throw new Error("AI needs an internet connection.");
-  const T = await getToken();
-  const r = await (await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ token: T }, payload)) })).json();
-  if (!r.ok) throw new Error(r.error || "AI error");
-  return r;
-}
-async function startQuiz() {
-  if (!brandId()) return alert("Create and select a brand first.");
-  quiz = { id: brandId(), qa: [], cur: null }; nextQ();
-}
-async function nextQ() {
-  const b = cu().brands.find(x => x.id === quiz.id); showQuiz(null, "AI is preparing the next question…");
-  try {
-    if (quiz.qa.length >= MAXQ) return finishQuiz();
-    const r = await aiCall({ mode: "quiz", brandName: b.name, category: b.category, qa: quiz.qa });
-    if (r.done && quiz.qa.length) return finishQuiz();
-    quiz.cur = { q: r.question, options: r.options || [] }; showQuiz(quiz.cur);
-  } catch (e) { quiz = null; $("quiz-box").innerHTML = ""; $("cl-s").textContent = e.message + " — you can press Use Template instead."; }
-}
-function showQuiz(cur, msg) {
-  const box = $("quiz-box"); box.innerHTML = "";
-  const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.display = "block"; box.appendChild(wrap);
-  const head = document.createElement("div"); head.className = "tag"; head.textContent = `AI Quiz · question ${quiz.qa.length + 1} of up to ${MAXQ}`; wrap.appendChild(head);
-  if (!cur) { const m = document.createElement("div"); m.className = "status"; m.textContent = msg; wrap.appendChild(m); return; }
-  const q = document.createElement("div"); q.style.cssText = "font-weight:700;margin:8px 0"; q.textContent = cur.q; wrap.appendChild(q);
-  const opts = document.createElement("div"); opts.className = "opts"; wrap.appendChild(opts);
-  cur.options.forEach(o => { const b = document.createElement("button"); b.className = "secondary"; b.textContent = o; b.onclick = () => answerQ(o); opts.appendChild(b); });
-  const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Or type your own answer…"; wrap.appendChild(inp);
-  const nb = document.createElement("button"); nb.textContent = "Next"; nb.onclick = () => inp.value.trim() && answerQ(inp.value.trim()); wrap.appendChild(nb);
-  const fb = document.createElement("button"); fb.className = "secondary"; fb.style.marginLeft = "8px"; fb.textContent = "Finish & generate now";
-  fb.onclick = () => quiz.qa.length ? finishQuiz() : alert("Answer at least one question."); wrap.appendChild(fb);
-}
-function answerQ(a) { quiz.qa.push({ q: quiz.cur.q, a: String(a).slice(0, 200) }); nextQ(); }
-async function finishQuiz() {
-  const id = quiz.id, b = cu().brands.find(x => x.id === id); b.qa = quiz.qa; touch();
-  showQuiz(null, "Building an audit plan that covers the whole facility…");
-  try {
-    const r = await aiCall({ mode: "checklist", brandName: b.name, category: b.category, qa: b.qa });
-    const items = (r.items || []).map(i => ({ id: uid(), area: String(i.area || "General").slice(0, 40), title: String(i.title || "").slice(0, 160), max: clamp(i.maxScore, 1, 5) })).filter(i => i.title);
-    if (!items.length) throw new Error("AI returned no items.");
-    cu().checklists[id] = { items, finalized: false }; touch();
-    $("quiz-box").innerHTML = ""; quiz = null; renderChecklist(); renderRun();
-    $("cl-s").textContent = `Draft with ${items.length} scored points generated from the interview. Edit, then Finalize.`;
-  } catch (e) { $("quiz-box").innerHTML = ""; quiz = null; $("cl-s").textContent = e.message + " — answers are saved; start the quiz again or use a template."; }
-}
-function useTemplate() {
-  const id = brandId(); if (!id) return alert("Create and select a brand first.");
-  const b = curBrand();
-  const T = { Cafe: ["Espresso machine & steam wand sanitization","Milk chiller temperature (0-4°C)","Pastry display & allergen labeling","Cup/lid storage hygiene"],
-    Restaurant: ["Cold room & freezer temperature verification","Raw vs cooked food separation","Staff handwashing & PPE compliance","Prep table & utensil sanitizer check"],
-    "Center Kitchen": ["Bulk cooking & rapid cooling logs","Batch traceability & FIFO labeling","Loading dock & transport hygiene","Pest control & waste disposal check"],
-    Factory: ["CCP monitoring & calibration records","Foreign material & allergen control","SSOP sanitation check","Finished goods release verification"] };
-  cu().checklists[id] = { items: (T[b.category] || T.Restaurant).map(t => ({ id: uid(), area: "General", title: t, max: 3 })), finalized: false };
-  touch(); renderChecklist(); renderRun(); $("cl-s").textContent = "Template draft loaded. Edit, then Finalize.";
-}
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || "[]");
+      } catch {
+        return [];
+      }
+    }
 
-/* ---------- checklist ---------- */
-const cur = () => cu().checklists[brandId()];
-function renderChecklist() {
-  const r = cur() || { items: [], finalized: false };
-  $("cl-list").innerHTML = r.items.map((it, i) => `<div class="row"><input type="text" style="max-width:130px;flex:none" value="${esc(it.area || "General")}" placeholder="Area" oninput="editItem(${i},'area',this.value)"/><input type="text" value="${esc(it.title)}" placeholder="Checklist point…" oninput="editItem(${i},'title',this.value)"/><select title="Max score" onchange="editItem(${i},'max',this.value)">${[1,2,3,4,5].map(n => `<option ${n === (it.max || 3) ? "selected" : ""}>${n}</option>`).join("")}</select><button class="secondary" onclick="delItem(${i})">✕</button></div>`).join("");
-  $("cl-s").textContent = r.items.length ? (r.finalized ? "Status: FINALIZED" : "Status: DRAFT (not finalized)") + ` · ${r.items.length} points · max ${r.items.reduce((s, i) => s + (i.max || 3), 0)} pts` : "No checklist yet. Click Start AI Quiz.";
-}
-function ensure() { const id = brandId(); if (!id) return null; return cu().checklists[id] || (cu().checklists[id] = { items: [], finalized: false }); }
-function addItem() { const r = ensure(); if (!r) return alert("Create and select a brand first."); r.items.push({ id: uid(), area: "General", title: "", max: 3 }); r.finalized = false; touch(); renderChecklist(); renderRun(); }
-function editItem(i, f, v) { const r = cur(); if (!r || !r.items[i]) return; r.items[i][f] = f === "max" ? clamp(v, 1, 5) : v; r.finalized = false; touch(); if (f === "max") renderChecklist(); renderRun(); }
-function delItem(i) { const r = cur(); if (!r) return; r.items.splice(i, 1); r.finalized = false; touch(); renderChecklist(); renderRun(); }
-function finalize() {
-  const r = cur(); if (!r || !r.items.length) return alert("Generate or add checklist items first.");
-  r.items = r.items.filter(i => i.title.trim()); if (!r.items.length) return alert("Checklist is empty.");
-  r.finalized = true; touch(); renderChecklist(); renderRun();
-  $("cl-s").textContent += navigator.onLine ? " · saved." : " · saved offline, will sync later.";
-}
+    function enqueueOfflineAction(type, payload) {
+      const q = getQueue();
+      q.push({ id: crypto.randomUUID(), type, payload, queuedAt: new Date().toISOString() });
+      localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(q));
+      updateSyncButton();
+      return q.length;
+    }
 
-/* ---------- audit: score every point, attach photo for violations ---------- */
-function compress(file) {
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const s = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .65)); };
-    img.onerror = rej; img.src = url;
-  });
-}
-function renderRun() {
-  const r = cur(), box = $("run-list");
-  if (!(r && r.finalized)) { box.innerHTML = `<div class="status">Finalize a checklist for this brand to run an audit.</div>`; return; }
-  box.innerHTML = r.items.map((it, i) => {
-    const max = it.max || 3, a = auditAnswers[it.id] || {}, bad = a.score != null && a.score < max;
-    return `<div class="row"><div style="flex:1;min-width:200px"><span class="tag">${esc(it.area || "General")}</span><div style="font-size:13px">${esc(it.title)}</div></div>
-      <select data-i="${i}" class="sc"><option value="">—</option>${Array.from({ length: max + 1 }, (_, n) => `<option value="${n}" ${a.score === n ? "selected" : ""}>${n} / ${max}</option>`).join("")}</select>
-      ${bad ? `<label class="badge" style="cursor:pointer">📷 ${a.photoData ? "Retake" : "Photo"}<input type="file" accept="image/*" capture="environment" class="hidden ph" data-i="${i}"/></label>${a.photoData ? `<img class="thumb" src="${esc(a.photoData)}"/>` : ""}` : ""}</div>`;
-  }).join("");
-  box.querySelectorAll("select.sc").forEach(el => el.onchange = () => { const it = r.items[el.dataset.i]; const a = auditAnswers[it.id] = auditAnswers[it.id] || {}; a.score = el.value === "" ? null : Number(el.value); if (a.score == null || a.score >= (it.max || 3)) delete a.photoData; renderRun(); });
-  box.querySelectorAll("input.ph").forEach(el => el.onchange = async () => { const f = el.files[0]; if (!f) return; try { auditAnswers[r.items[el.dataset.i].id].photoData = await compress(f); renderRun(); } catch { alert("Could not read the photo."); } });
-}
-function submitAudit() {
-  const r = cur(); if (!r || !r.finalized) return alert("Finalize the checklist first.");
-  const left = r.items.filter(i => !auditAnswers[i.id] || auditAnswers[i.id].score == null).length;
-  if (left) return alert(`Score every point first (${left} left).`);
-  const b = curBrand(), photos = getPhotos(); let full = false;
-  const items = r.items.map(i => {
-    const a = auditAnswers[i.id], max = i.max || 3; let key = "";
-    if (a.photoData && a.score < max) { key = "p_" + uid(); photos[key] = a.photoData; }
-    return { itemId: i.id, area: i.area || "General", title: i.title, score: a.score, max, photo: key, photoId: "", photoUrl: "" };
-  });
-  if (!setPhotos(photos)) { full = true; items.forEach(i => i.photo = ""); }
-  const got = items.reduce((s, i) => s + i.score, 0), total = items.reduce((s, i) => s + i.max, 0), bad = items.filter(i => i.score < i.max);
-  const a = { id: uid(), visualId: cu().visualId, brandId: b.id, brandName: b.name, category: b.category, got, total, scorePct: Math.round(got / total * 100), createdAt: new Date().toISOString(), items };
-  cu().audits.unshift(a); auditAnswers = {}; renderRun(); renderHistory(); touch();
-  $("a-sum").textContent = `Compliance Score: ${a.scorePct}% (${got}/${total} pts) • Violations: ${bad.length}`;
-  $("a-vio").textContent = (bad.length ? "Violations: " + bad.map(i => `${i.title} (${i.score}/${i.max})`).join(" | ") : "No violations recorded.") + (full ? " ⚠ Device storage full: photos were not saved." : "");
-}
-function renderHistory() {
-  const logs = cu() ? cu().audits : [], ph = getPhotos();
-  $("hist").innerHTML = logs.length ? logs.map(a => {
-    const bad = (a.items || []).filter(i => i.score < i.max);
-    return `<div class="row" style="justify-content:space-between"><div><b>${esc(a.brandName)}</b> (${esc(a.category)})<br/><small style="color:var(--muted)">${esc(new Date(a.createdAt).toLocaleString())} • ${esc(a.visualId)} • ${Number(a.got)}/${Number(a.total)} pts • ${bad.length} violation(s)</small></div><b>${Number(a.scorePct)}%</b>
-      ${bad.map(i => `<div class="vio">${esc(i.area)}: ${esc(i.title)} — <b>${Number(i.score)}/${Number(i.max)}</b> ${ph[i.photo] ? `<img class="thumb" src="${esc(ph[i.photo])}"/>` : ""}${i.photoUrl ? ` <a style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(i.photoUrl)}">📷 Drive</a>` : ""}</div>`).join("")}</div>`;
-  }).join("") : `<div class="status">No audit logs yet.</div>`;
-}
+    function updateSyncButton() {
+      const q = getQueue();
+      const btn = document.getElementById("sync-btn");
+      if (q.length > 0 && navigator.onLine && window.OPTIVA_GAS_WEBAPP_URL) {
+        btn.classList.remove("hidden");
+        btn.textContent = `Sync Now (${q.length})`;
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
 
-/* ---------- settings ---------- */
-async function saveSettings() {
-  const u = cu(), name = $("s-u").value.trim(), pw = $("s-p").value, vid = $("s-v").value.trim(), s = $("s-s");
-  if (!name || !vid) return s.textContent = "User Name and Visual ID cannot be empty.";
-  if (pw && pw.length < 6) return s.textContent = "Password must be at least 6 characters.";
-  if (Object.values(state.users).some(x => x.id !== u.id && x.username.toLowerCase() === name.toLowerCase())) return s.textContent = "User Name already used on this device.";
-  u.username = name; u.visualId = vid;
-  if (pw) { const h = await hashPw(pw); u.passHash = h.hash; u.salt = h.salt; $("s-p").value = ""; }
-  touch(); render(); s.textContent = navigator.onLine ? "Settings saved." : "Saved offline — will sync later.";
-}
-function switchTab(t) { ["audit", "history", "settings"].forEach(x => { $("tab-" + x).classList.toggle("hidden", x !== t); $("tb-" + x).classList.toggle("secondary", x !== t); }); if (t === "history") renderHistory(); }
+    function updateNetworkBadge() {
+      const badge = document.getElementById("net-status");
+      if (navigator.onLine) {
+        badge.textContent = "ONLINE";
+        badge.className = "pill online";
+      } else {
+        badge.textContent = "OFFLINE MODE";
+        badge.className = "pill offline";
+      }
+      updateSyncButton();
+    }
 
-/* ---------- boot ---------- */
-window.addEventListener("online", () => { updNet(); sync(); });
-window.addEventListener("offline", updNet);
-applyTheme(localStorage.getItem(K.theme) || "night"); updNet();
-if (cu()) { render(); sync(); }
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => {});
-</script>
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      const btn = document.getElementById("theme-btn");
+      const logo = document.getElementById("optiva-logo-img");
+      if (btn) btn.textContent = theme === "night" ? "Normal Mode" : "Night Mode";
+      if (logo) {
+        logo.style.display = "block";
+        logo.src = theme === "night" ? LOGO_PATHS.night : LOGO_PATHS.normal;
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "night";
+      applyTheme(current === "night" ? "normal" : "night");
+    }
+
+    function generateVisualId(username) {
+      const clean = (username || "USR").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4).padEnd(4, "X");
+      const num = Math.floor(100 + Math.random() * 900);
+      return `OPT-${clean}-${num}`;
+    }
+
+    async function sendToSheetBridge(action, data) {
+      const endpoint = window.OPTIVA_GAS_WEBAPP_URL || "";
+      if (!navigator.onLine) {
+        const count = enqueueOfflineAction(action, data);
+        return { queuedOffline: true, queueCount: count };
+      }
+      if (!endpoint) {
+        return { localOnly: true };
+      }
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, data })
+        });
+        return await res.json();
+      } catch {
+        const count = enqueueOfflineAction(action, data);
+        return { queuedOffline: true, queueCount: count };
+      }
+    }
+
+    async function syncOfflineQueue() {
+      if (!navigator.onLine || !window.OPTIVA_GAS_WEBAPP_URL) return;
+      const q = getQueue();
+      if (!q.length) return;
+      const remaining = [];
+      for (const job of q) {
+        try {
+          const res = await fetch(window.OPTIVA_GAS_WEBAPP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: job.type, data: job.payload })
+          });
+          const json = await res.json();
+          if (!json.ok) remaining.push(job);
+        } catch {
+          remaining.push(job);
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(remaining));
+      updateSyncButton();
+      alert(remaining.length ? `Synced ${q.length - remaining.length} items; ${remaining.length} remaining.` : "Offline data synced.");
+    }
+
+    async function handleSignUp() {
+      const username = document.getElementById("su-username").value.trim();
+      const gmail = document.getElementById("su-gmail").value.trim().toLowerCase();
+      const password = document.getElementById("su-password").value;
+      const confirm = document.getElementById("su-password-confirm").value;
+
+      if (!username || !gmail || !password || !confirm) return alert("Please fill all Sign Up fields.");
+      if (password !== confirm) return alert("Passwords do not match.");
+      if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase() || u.gmail === gmail)) {
+        return alert("User Name or Gmail already exists.");
+      }
+
+      const visualId = generateVisualId(username);
+      const sheetName = `Optiva_Q_AI_V1_${username}`;
+      const newUser = {
+        id: crypto.randomUUID(),
+        username,
+        gmail,
+        password,
+        visualId,
+        sheetName,
+        sheetUrl: "",
+        createdAt: new Date().toISOString()
+      };
+
+      state.users.push(newUser);
+      state.currentUser = newUser.id;
+      saveState();
+
+      const resp = await sendToSheetBridge("PROVISION_USER_SHEET", { user: newUser });
+      if (resp && resp.ok && resp.sheetUrl) {
+        newUser.sheetUrl = resp.sheetUrl;
+        saveState();
+      }
+      renderAuthenticatedUI();
+    }
+
+    function handleLogIn() {
+      const identifier = document.getElementById("li-identifier").value.trim().toLowerCase();
+      const password = document.getElementById("li-password").value;
+      const found = state.users.find(
+        (u) => (u.username.toLowerCase() === identifier || u.gmail.toLowerCase() === identifier) && u.password === password
+      );
+      if (!found) return alert("Invalid credentials.");
+      state.currentUser = found.id;
+      saveState();
+      renderAuthenticatedUI();
+    }
+
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      document.getElementById("main-section").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
+      document.getElementById("auth-section").classList.remove("hidden");
+    }
+
+    function getCurrentUser() {
+      return state.users.find((u) => u.id === state.currentUser) || null;
+    }
+
+    function renderAuthenticatedUI() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("main-section").classList.remove("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+
+      document.getElementById("user-display-name").textContent = user.username;
+      document.getElementById("user-sheet-info").textContent =
+        `Drive Sheet: ${user.sheetName} (${user.gmail})${user.sheetUrl ? " • Provisioned" : ""}`;
+      document.getElementById("user-visual-chip").textContent = `Visual ID: ${user.visualId}`;
+      document.getElementById("header-visual-id").textContent = `Visual ID: ${user.visualId}`;
+
+      document.getElementById("set-username").value = user.username;
+      document.getElementById("set-visual-id").value = user.visualId;
+
+      refreshBrandSelect();
+      loadBrandChecklist();
+      renderHistory();
+    }
+
+    function toggleMainTab(tab) {
+      ["audit", "history", "settings"].forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          const willOpen = el.classList.contains("hidden");
+          el.classList.toggle("hidden", !willOpen);
+          btn.classList.toggle("secondary", !willOpen);
+        } else {
+          el.classList.add("hidden");
+          btn.classList.add("secondary");
+        }
+      });
+      if (tab === "history") renderHistory();
+    }
+
+    function togglePanel(panelId) {
+      const el = document.getElementById(panelId);
+      if (!el) return;
+      el.classList.toggle("hidden");
+      if (panelId === "panel-run-audit" && !el.classList.contains("hidden")) {
+        renderAuditExecution();
+      }
+    }
+
+    async function createBrand() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const name = document.getElementById("brand-name").value.trim();
+      const category = document.getElementById("brand-category").value;
+      if (!name) return alert("Enter Brand Name.");
+
+      const brand = {
+        id: crypto.randomUUID(),
+        userId: user.id,
+        name,
+        category,
+        createdAt: new Date().toISOString()
+      };
+
+      state.brands.push(brand);
+      saveState();
+      document.getElementById("brand-name").value = "";
+
+      const syncRes = await sendToSheetBridge("SAVE_BRAND", { userId: user.id, sheetName: user.sheetName, brand });
+      document.getElementById("brand-status").textContent = syncRes.queuedOffline
+        ? `Brand "${name}" saved offline (Queued: ${syncRes.queueCount}).`
+        : `Brand "${name}" (${category}) saved.`;
+
+      refreshBrandSelect(brand.id);
+      loadBrandChecklist();
+    }
+
+    function refreshBrandSelect(selectId = null) {
+      const user = getCurrentUser();
+      const sel = document.getElementById("selected-brand");
+      const userBrands = state.brands.filter((b) => b.userId === user.id);
+      sel.innerHTML = userBrands
+        .map((b) => `<option value="${b.id}">${b.name} — ${b.category}</option>`)
+        .join("");
+      if (selectId) sel.value = selectId;
+      sel.onchange = () => {
+        loadBrandChecklist();
+        renderAuditExecution();
+      };
+    }
+
+    function handlePdfSelection(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        attachedPdfMeta = null;
+        document.getElementById("ref-pdf-status").textContent = "No PDF attached (Optional).";
+        return;
+      }
+      attachedPdfMeta = {
+        name: file.name,
+        sizeKb: Math.round(file.size / 1024)
+      };
+      document.getElementById("ref-pdf-status").textContent =
+        `Attached PDF: ${attachedPdfMeta.name} (${attachedPdfMeta.sizeKb} KB)`;
+    }
+
+    async function generateChecklistFromMcq() {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const brand = state.brands.find((b) => b.id === brandId);
+      const category = brand ? brand.category : "Restaurant";
+      const brandName = brand ? brand.name : "Brand";
+
+      const storageAns = document.getElementById("mcq-storage").value;
+      const prepAns = document.getElementById("mcq-prep").value;
+      const focusAns = document.getElementById("mcq-focus").value;
+
+      let items = [];
+
+      if (navigator.onLine && window.OPTIVA_GEMINI_API_KEY) {
+        try {
+          const prompt = `Create 6 food safety audit checklist items for "${brandName}" (${category}) based on answers: storage=${storageAns}, prep=${prepAns}, focus=${focusAns}, referencePdf=${attachedPdfMeta ? attachedPdfMeta.name : "none"}. Return ONLY a JSON array of objects: [{"title":"...","risk":1..4,"score":2}]`;
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${window.OPTIVA_GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          const json = await res.json();
+          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const match = txt.match(/\[[\s\S]*\]/);
+          const parsed = match ? JSON.parse(match[0]) : [];
+          items = parsed.map((x) => ({
+            id: crypto.randomUUID(),
+            title: String(x.title || ""),
+            risk: Math.min(4, Math.max(1, Number(x.risk) || 3)),
+            score: 2,
+            photoData: ""
+          }));
+        } catch {
+          items = [];
+        }
+      }
+
+      if (!items.length) {
+        items = [
+          {
+            id: crypto.randomUUID(),
+            title: "Cold storage & freezer temperature control + thermometer calibration logs",
+            risk: storageAns === "cold_freezer" ? 4 : 3,
+            score: 2,
+            photoData: ""
+          },
+          {
+            id: crypto.randomUUID(),
+            title: "Raw vs cooked food separation & cross-contamination prevention",
+            risk: 4,
+            score: 2,
+            photoData: ""
+          },
+          {
+            id: crypto.randomUUID(),
+            title: "Staff personal hygiene, uniform, hair restraint & handwashing station",
+            risk: 3,
+            score: 2,
+            photoData: ""
+          },
+          {
+            id: crypto.randomUUID(),
+            title: "Sanitizer concentration verification & chemical storage away from food",
+            risk: focusAns === "full_haccp" ? 4 : 2,
+            score: 2,
+            photoData: ""
+          },
+          {
+            id: crypto.randomUUID(),
+            title: prepAns === "bulk_line"
+              ? "Cooking/reheating temperatures, rapid cooling & FIFO/FEFO batch labeling"
+              : "Receiving inspection, shelf-life/expiry check & pest control",
+            risk: 3,
+            score: 2,
+            photoData: ""
+          }
+        ];
+      }
+
+      state.checklists[brandId] = {
+        items,
+        finalized: false,
+        mcq: { storageAns, prepAns, focusAns },
+        refPdf: attachedPdfMeta
+      };
+      saveState();
+      renderChecklistBuilder(items);
+      document.getElementById("checklist-status").textContent =
+        `Generated ${items.length} scored items (Draft). Edit, add, or delete items, then click Finalize & Save Checklist.`;
+    }
+
+    function loadBrandChecklist() {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const record = state.checklists[brandId] || { items: [], finalized: false };
+      renderChecklistBuilder(record.items);
+      document.getElementById("checklist-status").textContent = record.items.length
+        ? (record.finalized ? "Status: FINALIZED" : "Status: DRAFT")
+        : "No checklist items yet.";
+    }
+
+    function addChecklistItem() {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const record = state.checklists[brandId] || { items: [], finalized: false };
+      record.items.push({
+        id: crypto.randomUUID(),
+        title: "",
+        risk: 2,
+        score: 2,
+        photoData: ""
+      });
+      record.finalized = false;
+      state.checklists[brandId] = record;
+      saveState();
+      renderChecklistBuilder(record.items);
+    }
+
+    function renderChecklistBuilder(items) {
+      const container = document.getElementById("checklist-list");
+      container.innerHTML = items
+        .map(
+          (item, idx) => `
+          <div class="item-box">
+            <div class="item-top">
+              <input type="text" value="${escapeHtml(item.title)}" oninput="editItemField(${idx}, 'title', this.value)" placeholder="Checklist item..." />
+              <button class="secondary" onclick="deleteItem(${idx})">Delete</button>
+            </div>
+            <div class="item-meta">
+              <label>Risk Factor:
+                <select onchange="editItemField(${idx}, 'risk', Number(this.value))">
+                  <option value="1" ${item.risk === 1 ? "selected" : ""}>1 (Low)</option>
+                  <option value="2" ${item.risk === 2 ? "selected" : ""}>2 (Medium)</option>
+                  <option value="3" ${item.risk === 3 ? "selected" : ""}>3 (Control)</option>
+                  <option value="4" ${item.risk === 4 ? "selected" : ""}>4 (Critical CCP)</option>
+                </select>
+              </label>
+              <span>Max Points: <strong>${(Number(item.risk) || 1) * 2}</strong></span>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function editItemField(idx, field, value) {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const rec = state.checklists[brandId];
+      if (!rec || !rec.items[idx]) return;
+      rec.items[idx][field] = value;
+      rec.finalized = false;
+      saveState();
+    }
+
+    function deleteItem(idx) {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const rec = state.checklists[brandId];
+      if (!rec) return;
+      rec.items.splice(idx, 1);
+      rec.finalized = false;
+      saveState();
+      renderChecklistBuilder(rec.items);
+    }
+
+    async function finalizeChecklist() {
+      const user = getCurrentUser();
+      const brandId = document.getElementById("selected-brand").value;
+      if (!brandId) return alert("Create and select a brand first.");
+      const rec = state.checklists[brandId];
+      if (!rec || !rec.items.length) return alert("Generate or add checklist items first.");
+
+      rec.items = rec.items.filter((i) => i.title.trim().length > 0);
+      rec.finalized = true;
+      state.checklists[brandId] = rec;
+      saveState();
+
+      const syncRes = await sendToSheetBridge("SAVE_CHECKLIST", {
+        userId: user.id,
+        sheetName: user.sheetName,
+        brandId,
+        checklist: rec
+      });
+
+      document.getElementById("checklist-status").textContent = syncRes.queuedOffline
+        ? `Status: FINALIZED & Saved Offline (Queued: ${syncRes.queueCount}).`
+        : "Status: FINALIZED & Saved.";
+      renderAuditExecution();
+    }
+
+    function renderAuditExecution() {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const rec = state.checklists[brandId] || { items: [] };
+      const container = document.getElementById("audit-execution-list");
+
+      if (!rec.items.length) {
+        container.innerHTML = `<div class="status-banner">Create and finalize a checklist first.</div>`;
+        return;
+      }
+
+      container.innerHTML = rec.items
+        .map(
+          (item, idx) => `
+          <div class="item-box">
+            <div style="font-weight:700;font-size:13px;">${idx + 1}. ${escapeHtml(item.title)}</div>
+            <div class="item-meta">
+              <label>Score:
+                <select onchange="setAuditItemScore(${idx}, Number(this.value))">
+                  <option value="2" ${item.score === 2 ? "selected" : ""}>2 — Compliant</option>
+                  <option value="1" ${item.score === 1 ? "selected" : ""}>1 — Action Required</option>
+                  <option value="0" ${item.score === 0 ? "selected" : ""}>0 — Urgent / Non-Compliant</option>
+                </select>
+              </label>
+              <span>Risk: <strong>${item.risk}</strong></span>
+              <span>Points: <strong>${(Number(item.score ?? 2)) * (Number(item.risk) || 1)} / ${(Number(item.risk) || 1) * 2}</strong></span>
+            </div>
+            <div class="item-meta">
+              <label>Violation Photo:
+                <input type="file" accept="image/*" style="width:auto;padding:4px;" onchange="attachViolationPhoto(${idx}, event)" />
+              </label>
+            </div>
+            ${item.photoData ? `<img class="evidence-thumb" src="${item.photoData}" alt="Violation evidence" />` : ""}
+          </div>`
+        )
+        .join("");
+    }
+
+    function setAuditItemScore(idx, score) {
+      const brandId = document.getElementById("selected-brand").value || "default";
+      const rec = state.checklists[brandId];
+      if (!rec || !rec.items[idx]) return;
+      rec.items[idx].score = score;
+      saveState();
+      renderAuditExecution();
+    }
+
+    function attachViolationPhoto(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const brandId = document.getElementById("selected-brand").value || "default";
+        const rec = state.checklists[brandId];
+        if (!rec || !rec.items[idx]) return;
+        rec.items[idx].photoData = String(reader.result || "");
+        saveState();
+        renderAuditExecution();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildProblemSolution(title) {
+      const t = title.toLowerCase();
+      if (t.includes("temp") || t.includes("cold") || t.includes("freezer") || t.includes("thermometer")) {
+        return {
+          rootCause: "Unmonitored cooling units or missing thermometer calibration/verification.",
+          solution: "Verify chiller (0–4°C) and freezer (-18°C) readings, calibrate thermometer, and repair cooling unit immediately."
+        };
+      }
+      if (t.includes("hygiene") || t.includes("hand") || t.includes("uniform") || t.includes("hair")) {
+        return {
+          rootCause: "Missing handwashing supplies or inconsistent staff hygiene enforcement.",
+          solution: "Refill soap, sanitizer, and paper towels at handwashing stations and enforce uniform & PPE compliance."
+        };
+      }
+      if (t.includes("sanitizer") || t.includes("chemical") || t.includes("cross") || t.includes("raw")) {
+        return {
+          rootCause: "Improper chemical dilution/storage or shared prep tools/surfaces.",
+          solution: "Test sanitizer concentration, separate raw vs ready-to-eat prep tools, and keep chemicals away from food."
+        };
+      }
+      return {
+        rootCause: "Gap in routine operational verification and record keeping.",
+        solution: "Assign responsible owner, apply immediate corrective action, and re-verify in next inspection."
+      };
+    }
+
+    async function submitAudit() {
+      const user = getCurrentUser();
+      const brandId = document.getElementById("selected-brand").value;
+      if (!brandId) return alert("Create and select a brand first.");
+      const rec = state.checklists[brandId];
+      if (!rec || !rec.items.length) return alert("No checklist items to audit.");
+
+      const brand = state.brands.find((b) => b.id === brandId);
+
+      let earnedPoints = 0;
+      let maxPoints = 0;
+      let majorNonConformances = 0;
+      const issues = [];
+
+      for (const item of rec.items) {
+        const risk = Number(item.risk) || 1;
+        const score = Number(item.score ?? 2);
+        const itemMax = risk * 2;
+        const itemEarned = score * risk;
+        maxPoints += itemMax;
+        earnedPoints += itemEarned;
+
+        if (score < 2) {
+          if (risk >= 4 && score === 0) majorNonConformances += 1;
+          const advice = buildProblemSolution(item.title);
+          issues.push({
+            title: item.title,
+            score,
+            risk,
+            hasPhoto: Boolean(item.photoData),
+            photoData: item.photoData || "",
+            rootCause: advice.rootCause,
+            solution: advice.solution
+          });
+        }
+      }
+
+      const rawPct = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 100;
+      const deductionPct = majorNonConformances * 10;
+      const finalScorePct = Math.max(0, rawPct - deductionPct);
+
+      let branchStatus = "Green Safe Area (85–100%)";
+      if (finalScorePct < 21) branchStatus = "Critical / Major Defects (0–20%)";
+      else if (finalScorePct < 41) branchStatus = "Extreme High Risk (21–40%)";
+      else if (finalScorePct < 61) branchStatus = "High Risk — Immediate Action (41–60%)";
+      else if (finalScorePct < 85) branchStatus = "Moderate / Needs Improvement (61–84%)";
+
+      const auditEntry = {
+        id: crypto.randomUUID(),
+        userId: user.id,
+        visualId: user.visualId,
+        brandId,
+        brandName: brand ? brand.name : "Brand",
+        category: brand ? brand.category : "",
+        scorePct: finalScorePct,
+        deductionPct,
+        branchStatus,
+        pointsSummary: `${earnedPoints}/${maxPoints}`,
+        issues,
+        createdAt: new Date().toISOString()
+      };
+
+      state.audits.unshift(auditEntry);
+      saveState();
+
+      document.getElementById("audit-summary").textContent =
+        `Score: ${finalScorePct}% (${earnedPoints}/${maxPoints} pts${deductionPct ? `, -${deductionPct}% deduction` : ""}) • Branch Status: ${branchStatus}`;
+
+      document.getElementById("audit-analysis").innerHTML = issues.length
+        ? issues
+            .map(
+              (iss) => `
+              <div class="analysis-box">
+                <div><strong>Issue:</strong> ${escapeHtml(iss.title)} (Score: ${iss.score}/2, Risk: ${iss.risk})</div>
+                <div><strong>Root Cause:</strong> ${escapeHtml(iss.rootCause)}</div>
+                <div><strong>Recommended Solution:</strong> ${escapeHtml(iss.solution)}</div>
+                ${iss.photoData ? `<img class="evidence-thumb" src="${iss.photoData}" alt="Violation photo" />` : ""}
+              </div>`
+            )
+            .join("")
+        : `<div class="analysis-box">All items compliant. No corrective actions required.</div>`;
+
+      await sendToSheetBridge("SAVE_AUDIT", {
+        userId: user.id,
+        sheetName: user.sheetName,
+        audit: auditEntry
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const box = document.getElementById("history-container");
+      const logs = state.audits.filter((a) => a.userId === user.id);
+      if (!logs.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No audit logs yet.</div>`;
+        return;
+      }
+      box.innerHTML = logs
+        .map(
+          (a) => `
+          <div class="item-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>${escapeHtml(a.brandName)}</strong> (${escapeHtml(a.category)})<br/>
+                <small style="color:var(--muted);">${new Date(a.createdAt).toLocaleString()} • Visual ID: ${escapeHtml(a.visualId)}</small>
+              </div>
+              <div style="font-weight:800;">${a.scorePct}%</div>
+            </div>
+            <div style="font-size:12px;margin-top:6px;">Status: <strong>${escapeHtml(a.branchStatus || "")}</strong></div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function saveSettings() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const newUsername = document.getElementById("set-username").value.trim();
+      const newPassword = document.getElementById("set-password").value;
+      const newVisualId = document.getElementById("set-visual-id").value.trim();
+
+      if (newUsername) user.username = newUsername;
+      if (newPassword) user.password = newPassword;
+      if (newVisualId) user.visualId = newVisualId;
+
+      document.getElementById("set-password").value = "";
+      saveState();
+      renderAuthenticatedUI();
+
+      const syncRes = await sendToSheetBridge("UPDATE_USER_SETTINGS", {
+        userId: user.id,
+        sheetName: user.sheetName,
+        username: user.username,
+        visualId: user.visualId
+      });
+
+      document.getElementById("settings-status").textContent = syncRes.queuedOffline
+        ? `Settings saved offline (Queued: ${syncRes.queueCount}).`
+        : "Settings saved.";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkBadge();
+      syncOfflineQueue();
+    });
+    window.addEventListener("offline", updateNetworkBadge);
+
+    applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "night");
+    updateNetworkBadge();
+    if (getCurrentUser()) {
+      renderAuthenticatedUI();
+    }
+  </script>
 </body>
 </html>
