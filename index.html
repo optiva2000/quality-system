@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OPTIVA Q AI V.1</title>
+  <title>OPTIVA Q AI V.1 — Smart Food Safety Inspection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -45,9 +45,9 @@
     }
 
     .container {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 20px 16px 60px;
+      padding: 20px 16px 70px;
     }
 
     .topbar {
@@ -117,19 +117,24 @@
       color: #6ee787;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font-family: "Montserrat", sans-serif;
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 13px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       margin: 6px 0;
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
     }
 
     button {
@@ -196,6 +201,14 @@
       margin-bottom: 10px;
     }
 
+    .attached-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
     .item-top {
       display: flex;
       gap: 8px;
@@ -218,17 +231,44 @@
       font-size: 12px;
     }
 
-    .item-meta select {
+    .item-meta select, .item-meta input[type="number"] {
       width: auto;
       margin: 0;
       padding: 6px 8px;
       font-size: 12px;
     }
 
-    .evidence-thumb {
-      max-width: 150px;
-      max-height: 100px;
+    .badge-crit {
+      padding: 3px 8px;
       border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(224, 83, 83, 0.16);
+      border: 1px solid rgba(224, 83, 83, 0.45);
+    }
+
+    .badge-maj {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid var(--border);
+    }
+
+    .badge-min {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(46, 160, 67, 0.16);
+      border: 1px solid rgba(46, 160, 67, 0.45);
+    }
+
+    .evidence-thumb {
+      max-width: 180px;
+      max-height: 120px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       margin-top: 8px;
       display: block;
@@ -238,10 +278,18 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       margin-top: 10px;
       font-size: 12px;
-      line-height: 1.6;
+      line-height: 1.65;
+    }
+
+    .wizard-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -282,7 +330,6 @@
         <input id="su-password" type="password" placeholder="Password" />
         <input id="su-password-confirm" type="password" placeholder="Password Confirm" />
         <button onclick="handleSignUp()">Sign Up & Create Sheet</button>
-        <div id="auth-status" class="status-banner"></div>
       </div>
 
       <div class="card">
@@ -312,11 +359,12 @@
 
       <!-- 1. AUDIT SECTION (COLLAPSIBLE SUB-PANELS) -->
       <div id="tab-audit" class="hidden">
-        <!-- CREATE BRAND -->
+        <!-- CREATE BRAND + ATTACHED CHECKLIST + OPTIONAL BRANCH -->
         <div class="card">
           <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-create-brand')">
-            + Create Brand
+            + Create Brand (with Attached Checklist & Optional Branch)
           </button>
+
           <div id="panel-create-brand" class="hidden" style="margin-top:12px;">
             <input id="brand-name" type="text" placeholder="Brand Name" />
             <select id="brand-category">
@@ -325,70 +373,90 @@
               <option value="Center Kitchen">Center Kitchen</option>
               <option value="Factory">Factory</option>
             </select>
-            <button onclick="createBrand()">Save Brand</button>
+
+            <div class="attached-box">
+              <div style="font-weight:700;font-size:13px;">Optional: Create New Branch</div>
+              <input id="branch-name-input" type="text" placeholder="Branch Name (Optional, e.g. Nasr City Branch)" />
+              <input id="branch-location-input" type="text" placeholder="Branch Location / Area (Optional)" />
+            </div>
+
+            <button style="margin-top:10px;" onclick="createBrand()">Create Brand & Open Checklist</button>
             <div id="brand-status" class="status-banner"></div>
-          </div>
 
-          <div style="margin-top:12px;">
-            <label style="font-size:12px;color:var(--muted);">Active Brand</label>
-            <select id="selected-brand"></select>
-          </div>
-        </div>
+            <!-- STAGE 1: AI CHECKLIST GENERATOR WIZARD (ATTACHED TO BRAND) -->
+            <div id="attached-checklist-box" class="attached-box hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <div style="font-weight:700;font-size:13px;">
+                  AI Checklist Generator — <span id="attached-brand-label"></span>
+                </div>
+                <button class="secondary" onclick="startAiChecklistWizard()">إنشاء قائمة تحقق بالذكاء الاصطناعي (5 أسئلة)</button>
+              </div>
 
-        <!-- CREATE CHECKLIST -->
-        <div class="card">
-          <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-create-checklist')">
-            + Create Checklist (MCQ & Optional PDF)
-          </button>
-          <div id="panel-create-checklist" class="hidden" style="margin-top:12px;">
-            <div class="item-box">
-              <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Multiple Choice Questions (Brand & Operations)</div>
+              <!-- 5-QUESTION INTERACTIVE WIZARD -->
+              <div id="ai-wizard-box" class="wizard-bubble hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong id="wizard-step-title">السؤال 1 من 5</strong>
+                  <span id="wizard-progress-pill" class="pill">1 / 5</span>
+                </div>
+                <div id="wizard-question-text" style="font-weight:700;font-size:13px;margin-bottom:8px;"></div>
+                <select id="wizard-choice-select" onchange="syncWizardCustomInput()"></select>
+                <input id="wizard-custom-input" type="text" placeholder="أو اكتب إجابة مخصصة / تفاصيل إضافية..." />
+                <div id="wizard-answers-summary" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+                <div class="controls" style="margin-top:10px;">
+                  <button class="secondary" id="wizard-prev-btn" onclick="prevWizardStep()">السابق</button>
+                  <button id="wizard-next-btn" onclick="nextWizardStep()">التالي</button>
+                  <button id="wizard-generate-btn" class="hidden" onclick="generateStructuredChecklist()">توليد القائمة الذكية (JSON)</button>
+                </div>
+              </div>
 
-              <label style="font-size:12px;color:var(--muted);">1. Storage & Temperature Operations</label>
-              <select id="mcq-storage">
-                <option value="cold_freezer">Chillers, Freezers & Dry Storage</option>
-                <option value="chiller_only">Chillers & Ambient Storage Only</option>
-                <option value="dry_only">Dry & Packaged Storage Only</option>
-              </select>
-
-              <label style="font-size:12px;color:var(--muted);">2. Preparation, Cooking & Reheating</label>
-              <select id="mcq-prep">
-                <option value="full_prep">Raw Prep, Cooking, Cooling & Reheating</option>
-                <option value="light_prep">Light Prep & Hot/Cold Beverages</option>
-                <option value="bulk_line">High-Volume / Production Line</option>
-              </select>
-
-              <label style="font-size:12px;color:var(--muted);">3. Receiving, Allergens & Sanitation Focus</label>
-              <select id="mcq-focus">
-                <option value="full_haccp">Full Receiving, Allergens, CCP & Sanitation</option>
-                <option value="daily_hygiene">Daily Hygiene, Sanitizer & FIFO</option>
-              </select>
-
-              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">Reference PDF (Optional)</label>
+              <label style="font-size:12px;color:var(--muted);margin-top:8px;display:block;">Reference PDF (Optional)</label>
               <input id="ref-pdf-input" type="file" accept="application/pdf" onchange="handlePdfSelection(event)" />
               <div id="ref-pdf-status" style="font-size:11px;color:var(--muted);">No PDF attached (Optional).</div>
 
-              <button style="margin-top:10px;" onclick="generateChecklistFromMcq()">Generate Scored Checklist</button>
-            </div>
+              <div id="checklist-risk-summary" class="status-banner" style="font-weight:700;color:var(--text);"></div>
 
-            <div class="controls" style="margin-bottom:10px;">
-              <button class="secondary" onclick="addChecklistItem()">+ Add Item</button>
-              <button onclick="finalizeChecklist()">Finalize & Save Checklist</button>
-            </div>
+              <div class="controls" style="margin-top:10px;margin-bottom:10px;">
+                <button class="secondary" onclick="addChecklistItem()">+ Add Item</button>
+                <button onclick="finalizeChecklist()">Finalize & Save Checklist</button>
+              </div>
 
-            <div id="checklist-list"></div>
-            <div id="checklist-status" class="status-banner"></div>
+              <div id="checklist-list"></div>
+              <div id="checklist-status" class="status-banner"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="font-size:12px;color:var(--muted);">Selected Brand</label>
+            <select id="selected-brand"></select>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label style="font-size:12px;color:var(--muted);">Selected Branch (Optional)</label>
+            <select id="selected-branch"></select>
+          </div>
+
+          <button class="secondary" style="margin-top:8px;" onclick="togglePanel('panel-add-branch-existing')">
+            + Add Optional Branch to Selected Brand
+          </button>
+          <div id="panel-add-branch-existing" class="attached-box hidden">
+            <input id="extra-branch-name" type="text" placeholder="Branch Name (e.g. Maadi Branch)" />
+            <input id="extra-branch-location" type="text" placeholder="Branch Location (Optional)" />
+            <button onclick="addBranchToSelectedBrand()">Save Branch</button>
+            <div id="branch-status" class="status-banner"></div>
           </div>
         </div>
 
-        <!-- RUN AUDIT -->
+        <!-- STAGE 2 & 3: ACTIVE INSPECTION & REPORT CLOSING + AI ANALYTICS -->
         <div class="card">
           <button class="secondary" style="width:100%;text-align:left;" onclick="togglePanel('panel-run-audit')">
-            + Run Audit & Auto Analysis
+            + Active Inspection Screen & AI Report Closing
           </button>
           <div id="panel-run-audit" class="hidden" style="margin-top:12px;">
             <div id="audit-execution-list"></div>
-            <button onclick="submitAudit()">Submit Audit & Analyze Branch</button>
+            <div class="controls" style="margin-top:12px;">
+              <button onclick="closeAndAnalyzeReport()">إغلاق واعتماد التقرير + تحليل الذكاء الاصطناعي</button>
+              <button class="secondary" onclick="shareLatestReport()">مشاركة / نسخ التقرير</button>
+            </div>
             <div id="audit-summary" class="status-banner" style="font-weight:700;color:var(--text);"></div>
             <div id="audit-analysis"></div>
           </div>
@@ -421,32 +489,67 @@
 
   <script>
     window.OPTIVA_GAS_WEBAPP_URL = window.OPTIVA_GAS_WEBAPP_URL || "https://script.google.com/macros/s/AKfycbzhAjEbZMHdmWu8SW-hvwnSN88C3LcDOx9083ZI0OFkC6E0Yjcw666pNQpA04oZLasNsg/exec";
-    // Optional: set Gemini API key if calling Gemini directly from browser
     window.OPTIVA_GEMINI_API_KEY = window.OPTIVA_GEMINI_API_KEY || "";
-    
-const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleusercontent.com';
-
+    const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleusercontent.com';
     const LOGO_PATHS = {
       night: "./optiva-logo-night.png",
       normal: "./optiva-logo-normal.png"
     };
 
     const STORAGE_KEYS = {
-      state: "optiva_q_ai_v1_state",
-      queue: "optiva_q_ai_v1_offline_queue",
-      theme: "optiva_q_ai_v1_theme"
+      state: "optiva_q_ai_v2_state",
+      queue: "optiva_q_ai_v2_offline_queue",
+      theme: "optiva_q_ai_v2_theme"
     };
+
+    const CRITICALITY_MAX_SCORE = {
+      Critical: 8,
+      Major: 6,
+      Minor: 4
+    };
+
+    const WIZARD_QUESTIONS = [
+      {
+        key: "facilityType",
+        question: "1. ما هو نوع المنشأة؟ (مصنع، مطعم، مخزن، سوبر ماركت، كافيه، مطبخ مركزي...)",
+        options: ["مصنع أغذية (Factory)", "مطعم (Restaurant)", "مخزن تبريد وتخزين (Warehouse)", "سوبر ماركت (Supermarket)", "مطبخ مركزي (Central Kitchen)", "كافيه (Cafe)"]
+      },
+      {
+        key: "foodProducts",
+        question: "2. ما هي طبيعة المنتجات الغذائية؟ (لحوم، ألبان، مخبوزات، أغذية جافة، مجمدات...)",
+        options: ["لحوم ودواجن وأسماك", "ألبان ومنتجات ألبان", "مخبوزات وحلويات", "أغذية جافة ومعلبات", "منتجات غذائية متنوعة"]
+      },
+      {
+        key: "operations",
+        question: "3. ما هي العمليات التي تتم في المكان؟ (استلام وتخزين، طهي، تصنيع وتعبئة، توزيع)",
+        options: ["استلام وتخزين فقط", "استلام وتخزين وطهي وتقديم", "تصنيع وتعبئة ومراقبة جودة", "تخزين وتوزيع ونقل مبرد"]
+      },
+      {
+        key: "auditPurpose",
+        question: "4. ما الهدف من قائمة التحقق؟ (فحص يومي، تدقيق داخلي، أو تفتيش هيئة سلامة الغذاء)",
+        options: ["فحص تشغيلي يومي (Daily Check)", "تدقيق داخلي دوري (Internal Audit)", "تفتيش هيئة سلامة الغذاء (NFSA / Regulatory)", "تجهيز لاعتماد HACCP / ISO 22000"]
+      },
+      {
+        key: "focusAreas",
+        question: "5. ما هي نقاط الضعف أو المشاكل التي تحب أن نركز عليها أكثر؟",
+        options: ["درجات الحرارة وسلسلة التبريد", "التلوث الخلطي والنظافة الشخصية", "الصلاحية وبطاقات البيانات والـ FIFO", "مكافحة الآفات والتعقيم والسجلات"]
+      }
+    ];
 
     const defaultState = {
       currentUser: null,
       users: [],
       brands: [],
+      branches: [],
       checklists: {},
       audits: []
     };
 
     let state = loadState();
     let attachedPdfMeta = null;
+    let wizardStepIndex = 0;
+    let wizardAnswers = {};
+    let latestAuditReport = null;
 
     function loadState() {
       try {
@@ -529,9 +632,7 @@ const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleuser
         const count = enqueueOfflineAction(action, data);
         return { queuedOffline: true, queueCount: count };
       }
-      if (!endpoint) {
-        return { localOnly: true };
-      }
+      if (!endpoint) return { localOnly: true };
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -577,600 +678,3 @@ const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleuser
       if (!username || !gmail || !password || !confirm) return alert("Please fill all Sign Up fields.");
       if (password !== confirm) return alert("Passwords do not match.");
       if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase() || u.gmail === gmail)) {
-        return alert("User Name or Gmail already exists.");
-      }
-
-      const visualId = generateVisualId(username);
-      const sheetName = `Optiva_Q_AI_V1_${username}`;
-      const newUser = {
-        id: crypto.randomUUID(),
-        username,
-        gmail,
-        password,
-        visualId,
-        sheetName,
-        sheetUrl: "",
-        createdAt: new Date().toISOString()
-      };
-
-      state.users.push(newUser);
-      state.currentUser = newUser.id;
-      saveState();
-
-      const resp = await sendToSheetBridge("PROVISION_USER_SHEET", { user: newUser });
-      if (resp && resp.ok && resp.sheetUrl) {
-        newUser.sheetUrl = resp.sheetUrl;
-        saveState();
-      }
-      renderAuthenticatedUI();
-    }
-
-    function handleLogIn() {
-      const identifier = document.getElementById("li-identifier").value.trim().toLowerCase();
-      const password = document.getElementById("li-password").value;
-      const found = state.users.find(
-        (u) => (u.username.toLowerCase() === identifier || u.gmail.toLowerCase() === identifier) && u.password === password
-      );
-      if (!found) return alert("Invalid credentials.");
-      state.currentUser = found.id;
-      saveState();
-      renderAuthenticatedUI();
-    }
-
-    function logout() {
-      state.currentUser = null;
-      saveState();
-      document.getElementById("main-section").classList.add("hidden");
-      document.getElementById("logout-btn").classList.add("hidden");
-      document.getElementById("auth-section").classList.remove("hidden");
-    }
-
-    function getCurrentUser() {
-      return state.users.find((u) => u.id === state.currentUser) || null;
-    }
-
-    function renderAuthenticatedUI() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("main-section").classList.remove("hidden");
-      document.getElementById("logout-btn").classList.remove("hidden");
-
-      document.getElementById("user-display-name").textContent = user.username;
-      document.getElementById("user-sheet-info").textContent =
-        `Drive Sheet: ${user.sheetName} (${user.gmail})${user.sheetUrl ? " • Provisioned" : ""}`;
-      document.getElementById("user-visual-chip").textContent = `Visual ID: ${user.visualId}`;
-      document.getElementById("header-visual-id").textContent = `Visual ID: ${user.visualId}`;
-
-      document.getElementById("set-username").value = user.username;
-      document.getElementById("set-visual-id").value = user.visualId;
-
-      refreshBrandSelect();
-      loadBrandChecklist();
-      renderHistory();
-    }
-
-    function toggleMainTab(tab) {
-      ["audit", "history", "settings"].forEach((t) => {
-        const el = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tab) {
-          const willOpen = el.classList.contains("hidden");
-          el.classList.toggle("hidden", !willOpen);
-          btn.classList.toggle("secondary", !willOpen);
-        } else {
-          el.classList.add("hidden");
-          btn.classList.add("secondary");
-        }
-      });
-      if (tab === "history") renderHistory();
-    }
-
-    function togglePanel(panelId) {
-      const el = document.getElementById(panelId);
-      if (!el) return;
-      el.classList.toggle("hidden");
-      if (panelId === "panel-run-audit" && !el.classList.contains("hidden")) {
-        renderAuditExecution();
-      }
-    }
-
-    async function createBrand() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const name = document.getElementById("brand-name").value.trim();
-      const category = document.getElementById("brand-category").value;
-      if (!name) return alert("Enter Brand Name.");
-
-      const brand = {
-        id: crypto.randomUUID(),
-        userId: user.id,
-        name,
-        category,
-        createdAt: new Date().toISOString()
-      };
-
-      state.brands.push(brand);
-      saveState();
-      document.getElementById("brand-name").value = "";
-
-      const syncRes = await sendToSheetBridge("SAVE_BRAND", { userId: user.id, sheetName: user.sheetName, brand });
-      document.getElementById("brand-status").textContent = syncRes.queuedOffline
-        ? `Brand "${name}" saved offline (Queued: ${syncRes.queueCount}).`
-        : `Brand "${name}" (${category}) saved.`;
-
-      refreshBrandSelect(brand.id);
-      loadBrandChecklist();
-    }
-
-    function refreshBrandSelect(selectId = null) {
-      const user = getCurrentUser();
-      const sel = document.getElementById("selected-brand");
-      const userBrands = state.brands.filter((b) => b.userId === user.id);
-      sel.innerHTML = userBrands
-        .map((b) => `<option value="${b.id}">${b.name} — ${b.category}</option>`)
-        .join("");
-      if (selectId) sel.value = selectId;
-      sel.onchange = () => {
-        loadBrandChecklist();
-        renderAuditExecution();
-      };
-    }
-
-    function handlePdfSelection(event) {
-      const file = event.target.files?.[0];
-      if (!file) {
-        attachedPdfMeta = null;
-        document.getElementById("ref-pdf-status").textContent = "No PDF attached (Optional).";
-        return;
-      }
-      attachedPdfMeta = {
-        name: file.name,
-        sizeKb: Math.round(file.size / 1024)
-      };
-      document.getElementById("ref-pdf-status").textContent =
-        `Attached PDF: ${attachedPdfMeta.name} (${attachedPdfMeta.sizeKb} KB)`;
-    }
-
-    async function generateChecklistFromMcq() {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const brand = state.brands.find((b) => b.id === brandId);
-      const category = brand ? brand.category : "Restaurant";
-      const brandName = brand ? brand.name : "Brand";
-
-      const storageAns = document.getElementById("mcq-storage").value;
-      const prepAns = document.getElementById("mcq-prep").value;
-      const focusAns = document.getElementById("mcq-focus").value;
-
-      let items = [];
-
-      if (navigator.onLine && window.OPTIVA_GEMINI_API_KEY) {
-        try {
-          const prompt = `Create 6 food safety audit checklist items for "${brandName}" (${category}) based on answers: storage=${storageAns}, prep=${prepAns}, focus=${focusAns}, referencePdf=${attachedPdfMeta ? attachedPdfMeta.name : "none"}. Return ONLY a JSON array of objects: [{"title":"...","risk":1..4,"score":2}]`;
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${window.OPTIVA_GEMINI_API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            }
-          );
-          const json = await res.json();
-          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const match = txt.match(/\[[\s\S]*\]/);
-          const parsed = match ? JSON.parse(match[0]) : [];
-          items = parsed.map((x) => ({
-            id: crypto.randomUUID(),
-            title: String(x.title || ""),
-            risk: Math.min(4, Math.max(1, Number(x.risk) || 3)),
-            score: 2,
-            photoData: ""
-          }));
-        } catch {
-          items = [];
-        }
-      }
-
-      if (!items.length) {
-        items = [
-          {
-            id: crypto.randomUUID(),
-            title: "Cold storage & freezer temperature control + thermometer calibration logs",
-            risk: storageAns === "cold_freezer" ? 4 : 3,
-            score: 2,
-            photoData: ""
-          },
-          {
-            id: crypto.randomUUID(),
-            title: "Raw vs cooked food separation & cross-contamination prevention",
-            risk: 4,
-            score: 2,
-            photoData: ""
-          },
-          {
-            id: crypto.randomUUID(),
-            title: "Staff personal hygiene, uniform, hair restraint & handwashing station",
-            risk: 3,
-            score: 2,
-            photoData: ""
-          },
-          {
-            id: crypto.randomUUID(),
-            title: "Sanitizer concentration verification & chemical storage away from food",
-            risk: focusAns === "full_haccp" ? 4 : 2,
-            score: 2,
-            photoData: ""
-          },
-          {
-            id: crypto.randomUUID(),
-            title: prepAns === "bulk_line"
-              ? "Cooking/reheating temperatures, rapid cooling & FIFO/FEFO batch labeling"
-              : "Receiving inspection, shelf-life/expiry check & pest control",
-            risk: 3,
-            score: 2,
-            photoData: ""
-          }
-        ];
-      }
-
-      state.checklists[brandId] = {
-        items,
-        finalized: false,
-        mcq: { storageAns, prepAns, focusAns },
-        refPdf: attachedPdfMeta
-      };
-      saveState();
-      renderChecklistBuilder(items);
-      document.getElementById("checklist-status").textContent =
-        `Generated ${items.length} scored items (Draft). Edit, add, or delete items, then click Finalize & Save Checklist.`;
-    }
-
-    function loadBrandChecklist() {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const record = state.checklists[brandId] || { items: [], finalized: false };
-      renderChecklistBuilder(record.items);
-      document.getElementById("checklist-status").textContent = record.items.length
-        ? (record.finalized ? "Status: FINALIZED" : "Status: DRAFT")
-        : "No checklist items yet.";
-    }
-
-    function addChecklistItem() {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const record = state.checklists[brandId] || { items: [], finalized: false };
-      record.items.push({
-        id: crypto.randomUUID(),
-        title: "",
-        risk: 2,
-        score: 2,
-        photoData: ""
-      });
-      record.finalized = false;
-      state.checklists[brandId] = record;
-      saveState();
-      renderChecklistBuilder(record.items);
-    }
-
-    function renderChecklistBuilder(items) {
-      const container = document.getElementById("checklist-list");
-      container.innerHTML = items
-        .map(
-          (item, idx) => `
-          <div class="item-box">
-            <div class="item-top">
-              <input type="text" value="${escapeHtml(item.title)}" oninput="editItemField(${idx}, 'title', this.value)" placeholder="Checklist item..." />
-              <button class="secondary" onclick="deleteItem(${idx})">Delete</button>
-            </div>
-            <div class="item-meta">
-              <label>Risk Factor:
-                <select onchange="editItemField(${idx}, 'risk', Number(this.value))">
-                  <option value="1" ${item.risk === 1 ? "selected" : ""}>1 (Low)</option>
-                  <option value="2" ${item.risk === 2 ? "selected" : ""}>2 (Medium)</option>
-                  <option value="3" ${item.risk === 3 ? "selected" : ""}>3 (Control)</option>
-                  <option value="4" ${item.risk === 4 ? "selected" : ""}>4 (Critical CCP)</option>
-                </select>
-              </label>
-              <span>Max Points: <strong>${(Number(item.risk) || 1) * 2}</strong></span>
-            </div>
-          </div>`
-        )
-        .join("");
-    }
-
-    function editItemField(idx, field, value) {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const rec = state.checklists[brandId];
-      if (!rec || !rec.items[idx]) return;
-      rec.items[idx][field] = value;
-      rec.finalized = false;
-      saveState();
-    }
-
-    function deleteItem(idx) {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const rec = state.checklists[brandId];
-      if (!rec) return;
-      rec.items.splice(idx, 1);
-      rec.finalized = false;
-      saveState();
-      renderChecklistBuilder(rec.items);
-    }
-
-    async function finalizeChecklist() {
-      const user = getCurrentUser();
-      const brandId = document.getElementById("selected-brand").value;
-      if (!brandId) return alert("Create and select a brand first.");
-      const rec = state.checklists[brandId];
-      if (!rec || !rec.items.length) return alert("Generate or add checklist items first.");
-
-      rec.items = rec.items.filter((i) => i.title.trim().length > 0);
-      rec.finalized = true;
-      state.checklists[brandId] = rec;
-      saveState();
-
-      const syncRes = await sendToSheetBridge("SAVE_CHECKLIST", {
-        userId: user.id,
-        sheetName: user.sheetName,
-        brandId,
-        checklist: rec
-      });
-
-      document.getElementById("checklist-status").textContent = syncRes.queuedOffline
-        ? `Status: FINALIZED & Saved Offline (Queued: ${syncRes.queueCount}).`
-        : "Status: FINALIZED & Saved.";
-      renderAuditExecution();
-    }
-
-    function renderAuditExecution() {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const rec = state.checklists[brandId] || { items: [] };
-      const container = document.getElementById("audit-execution-list");
-
-      if (!rec.items.length) {
-        container.innerHTML = `<div class="status-banner">Create and finalize a checklist first.</div>`;
-        return;
-      }
-
-      container.innerHTML = rec.items
-        .map(
-          (item, idx) => `
-          <div class="item-box">
-            <div style="font-weight:700;font-size:13px;">${idx + 1}. ${escapeHtml(item.title)}</div>
-            <div class="item-meta">
-              <label>Score:
-                <select onchange="setAuditItemScore(${idx}, Number(this.value))">
-                  <option value="2" ${item.score === 2 ? "selected" : ""}>2 — Compliant</option>
-                  <option value="1" ${item.score === 1 ? "selected" : ""}>1 — Action Required</option>
-                  <option value="0" ${item.score === 0 ? "selected" : ""}>0 — Urgent / Non-Compliant</option>
-                </select>
-              </label>
-              <span>Risk: <strong>${item.risk}</strong></span>
-              <span>Points: <strong>${(Number(item.score ?? 2)) * (Number(item.risk) || 1)} / ${(Number(item.risk) || 1) * 2}</strong></span>
-            </div>
-            <div class="item-meta">
-              <label>Violation Photo:
-                <input type="file" accept="image/*" style="width:auto;padding:4px;" onchange="attachViolationPhoto(${idx}, event)" />
-              </label>
-            </div>
-            ${item.photoData ? `<img class="evidence-thumb" src="${item.photoData}" alt="Violation evidence" />` : ""}
-          </div>`
-        )
-        .join("");
-    }
-
-    function setAuditItemScore(idx, score) {
-      const brandId = document.getElementById("selected-brand").value || "default";
-      const rec = state.checklists[brandId];
-      if (!rec || !rec.items[idx]) return;
-      rec.items[idx].score = score;
-      saveState();
-      renderAuditExecution();
-    }
-
-    function attachViolationPhoto(idx, event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const brandId = document.getElementById("selected-brand").value || "default";
-        const rec = state.checklists[brandId];
-        if (!rec || !rec.items[idx]) return;
-        rec.items[idx].photoData = String(reader.result || "");
-        saveState();
-        renderAuditExecution();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function buildProblemSolution(title) {
-      const t = title.toLowerCase();
-      if (t.includes("temp") || t.includes("cold") || t.includes("freezer") || t.includes("thermometer")) {
-        return {
-          rootCause: "Unmonitored cooling units or missing thermometer calibration/verification.",
-          solution: "Verify chiller (0–4°C) and freezer (-18°C) readings, calibrate thermometer, and repair cooling unit immediately."
-        };
-      }
-      if (t.includes("hygiene") || t.includes("hand") || t.includes("uniform") || t.includes("hair")) {
-        return {
-          rootCause: "Missing handwashing supplies or inconsistent staff hygiene enforcement.",
-          solution: "Refill soap, sanitizer, and paper towels at handwashing stations and enforce uniform & PPE compliance."
-        };
-      }
-      if (t.includes("sanitizer") || t.includes("chemical") || t.includes("cross") || t.includes("raw")) {
-        return {
-          rootCause: "Improper chemical dilution/storage or shared prep tools/surfaces.",
-          solution: "Test sanitizer concentration, separate raw vs ready-to-eat prep tools, and keep chemicals away from food."
-        };
-      }
-      return {
-        rootCause: "Gap in routine operational verification and record keeping.",
-        solution: "Assign responsible owner, apply immediate corrective action, and re-verify in next inspection."
-      };
-    }
-
-    async function submitAudit() {
-      const user = getCurrentUser();
-      const brandId = document.getElementById("selected-brand").value;
-      if (!brandId) return alert("Create and select a brand first.");
-      const rec = state.checklists[brandId];
-      if (!rec || !rec.items.length) return alert("No checklist items to audit.");
-
-      const brand = state.brands.find((b) => b.id === brandId);
-
-      let earnedPoints = 0;
-      let maxPoints = 0;
-      let majorNonConformances = 0;
-      const issues = [];
-
-      for (const item of rec.items) {
-        const risk = Number(item.risk) || 1;
-        const score = Number(item.score ?? 2);
-        const itemMax = risk * 2;
-        const itemEarned = score * risk;
-        maxPoints += itemMax;
-        earnedPoints += itemEarned;
-
-        if (score < 2) {
-          if (risk >= 4 && score === 0) majorNonConformances += 1;
-          const advice = buildProblemSolution(item.title);
-          issues.push({
-            title: item.title,
-            score,
-            risk,
-            hasPhoto: Boolean(item.photoData),
-            photoData: item.photoData || "",
-            rootCause: advice.rootCause,
-            solution: advice.solution
-          });
-        }
-      }
-
-      const rawPct = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 100;
-      const deductionPct = majorNonConformances * 10;
-      const finalScorePct = Math.max(0, rawPct - deductionPct);
-
-      let branchStatus = "Green Safe Area (85–100%)";
-      if (finalScorePct < 21) branchStatus = "Critical / Major Defects (0–20%)";
-      else if (finalScorePct < 41) branchStatus = "Extreme High Risk (21–40%)";
-      else if (finalScorePct < 61) branchStatus = "High Risk — Immediate Action (41–60%)";
-      else if (finalScorePct < 85) branchStatus = "Moderate / Needs Improvement (61–84%)";
-
-      const auditEntry = {
-        id: crypto.randomUUID(),
-        userId: user.id,
-        visualId: user.visualId,
-        brandId,
-        brandName: brand ? brand.name : "Brand",
-        category: brand ? brand.category : "",
-        scorePct: finalScorePct,
-        deductionPct,
-        branchStatus,
-        pointsSummary: `${earnedPoints}/${maxPoints}`,
-        issues,
-        createdAt: new Date().toISOString()
-      };
-
-      state.audits.unshift(auditEntry);
-      saveState();
-
-      document.getElementById("audit-summary").textContent =
-        `Score: ${finalScorePct}% (${earnedPoints}/${maxPoints} pts${deductionPct ? `, -${deductionPct}% deduction` : ""}) • Branch Status: ${branchStatus}`;
-
-      document.getElementById("audit-analysis").innerHTML = issues.length
-        ? issues
-            .map(
-              (iss) => `
-              <div class="analysis-box">
-                <div><strong>Issue:</strong> ${escapeHtml(iss.title)} (Score: ${iss.score}/2, Risk: ${iss.risk})</div>
-                <div><strong>Root Cause:</strong> ${escapeHtml(iss.rootCause)}</div>
-                <div><strong>Recommended Solution:</strong> ${escapeHtml(iss.solution)}</div>
-                ${iss.photoData ? `<img class="evidence-thumb" src="${iss.photoData}" alt="Violation photo" />` : ""}
-              </div>`
-            )
-            .join("")
-        : `<div class="analysis-box">All items compliant. No corrective actions required.</div>`;
-
-      await sendToSheetBridge("SAVE_AUDIT", {
-        userId: user.id,
-        sheetName: user.sheetName,
-        audit: auditEntry
-      });
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const box = document.getElementById("history-container");
-      const logs = state.audits.filter((a) => a.userId === user.id);
-      if (!logs.length) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No audit logs yet.</div>`;
-        return;
-      }
-      box.innerHTML = logs
-        .map(
-          (a) => `
-          <div class="item-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <strong>${escapeHtml(a.brandName)}</strong> (${escapeHtml(a.category)})<br/>
-                <small style="color:var(--muted);">${new Date(a.createdAt).toLocaleString()} • Visual ID: ${escapeHtml(a.visualId)}</small>
-              </div>
-              <div style="font-weight:800;">${a.scorePct}%</div>
-            </div>
-            <div style="font-size:12px;margin-top:6px;">Status: <strong>${escapeHtml(a.branchStatus || "")}</strong></div>
-          </div>`
-        )
-        .join("");
-    }
-
-    async function saveSettings() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const newUsername = document.getElementById("set-username").value.trim();
-      const newPassword = document.getElementById("set-password").value;
-      const newVisualId = document.getElementById("set-visual-id").value.trim();
-
-      if (newUsername) user.username = newUsername;
-      if (newPassword) user.password = newPassword;
-      if (newVisualId) user.visualId = newVisualId;
-
-      document.getElementById("set-password").value = "";
-      saveState();
-      renderAuthenticatedUI();
-
-      const syncRes = await sendToSheetBridge("UPDATE_USER_SETTINGS", {
-        userId: user.id,
-        sheetName: user.sheetName,
-        username: user.username,
-        visualId: user.visualId
-      });
-
-      document.getElementById("settings-status").textContent = syncRes.queuedOffline
-        ? `Settings saved offline (Queued: ${syncRes.queueCount}).`
-        : "Settings saved.";
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    window.addEventListener("online", () => {
-      updateNetworkBadge();
-      syncOfflineQueue();
-    });
-    window.addEventListener("offline", updateNetworkBadge);
-
-    applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "night");
-    updateNetworkBadge();
-    if (getCurrentUser()) {
-      renderAuthenticatedUI();
-    }
-  </script>
-</body>
-</html>
