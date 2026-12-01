@@ -28,12 +28,18 @@ button.wide{width:100%}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .hidden{display:none!important}
-.row{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:8px}
-.row input[type=text]{margin:0;flex:1}.row input[type=checkbox]{width:auto;margin:0}
+.row{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:8px;flex-wrap:wrap}
+.row input[type=text]{margin:0;flex:1;min-width:140px}.row input[type=checkbox]{width:auto;margin:0}
+.row select{width:auto;margin:0}
 .badge{display:inline-flex;padding:5px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:700}
+.tag{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
 .status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
 label{font-size:12px;color:var(--muted)}
 .or{text-align:center;font-size:11px;color:var(--muted);margin:10px 0}
+.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.opts button{text-align:left}
+.thumb{height:48px;border-radius:6px;border:1px solid var(--border);vertical-align:middle}
+.vio{font-size:12px;color:var(--muted);margin-top:6px;width:100%}
 </style>
 </head>
 <body>
@@ -92,11 +98,13 @@ label{font-size:12px;color:var(--muted)}
       <button onclick="createBrand()">Create Brand</button><div id="b-s" class="status"></div>
       <label>Selected Brand</label><select id="b-sel" onchange="onBrandChange()"></select></div>
 
-    <div class="card"><h3>Audit Checklist (AI Test → Edit → Finalize)</h3>
+    <div class="card"><h3>Audit Checklist (AI Quiz → Edit → Finalize)</h3>
       <div class="controls" style="margin-bottom:10px">
-        <button onclick="aiTest()">AI Test (Gemini)</button>
+        <button onclick="startQuiz()">Start AI Quiz</button>
         <button class="secondary" onclick="addItem()">+ Add Item</button>
+        <button class="secondary" onclick="useTemplate()">Use Template</button>
         <button onclick="finalize()">Finalize Checklist</button></div>
+      <div id="quiz-box"></div>
       <div id="cl-list"></div><div id="cl-s" class="status"></div></div>
 
     <div class="card"><h3>Run Audit</h3>
@@ -118,21 +126,23 @@ label{font-size:12px;color:var(--muted)}
 <script>
 /* ===== CONFIG ===== */
 const CLIENT_ID = '840285922851-urmj0ueo1rc2tlnisfpe4834hnqv0m3k.apps.googleusercontent.com';
-const AI_URL  = "https://script.google.com/macros/s/AKfycbzhAjEbZMHdmWu8SW-hvwnSN88C3LcDOx9083ZI0OFkC6E0Yjcw666pNQpA04oZLasNsg/exec";
+const AI_URL    = "https://script.google.com/macros/s/AKfycbzhAjEbZMHdmWu8SW-hvwnSN88C3LcDOx9083ZI0OFkC6E0Yjcw666pNQpA04oZLasNsg/exec";
 const SCOPES = "openid email profile https://www.googleapis.com/auth/drive.file";
-const TABS = ["Profile","Brands","Checklists","Audits"];
-const K = { state:"optiva_qai_v2_state", theme:"optiva_qai_v1_theme" };
+const TABS = ["Profile","Brands","Checklists","Audits","AuditItems"];
+const MAXQ = 8;
+const K = { state:"optiva_qai_v2_state", theme:"optiva_qai_v1_theme", photos:"optiva_qai_v2_photos" };
 const LOGOS = { night:"./optiva-logo-night.png", normal:"./optiva-logo-normal.png" };
 const $ = id => document.getElementById(id);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.round(Number(n)) || a));
 
-/* state = { current: googleSub|null, users:{ [sub]:{id,username,gmail,visualId,sheetId,passHash,salt,brands,checklists,audits,dirty,rev} } }
-   Only a salted PBKDF2 hash is kept (this device only). Google access tokens live in memory only. */
 let state = (() => { try { return Object.assign({current:null,users:{}}, JSON.parse(localStorage.getItem(K.state)||"{}")); } catch { return {current:null,users:{}}; } })();
-const save = () => localStorage.setItem(K.state, JSON.stringify(state));
+const save = () => { try { localStorage.setItem(K.state, JSON.stringify(state)); } catch { alert("Device storage is full."); } };
 const cu = () => state.users[state.current] || null;
-let auditAnswers = {};
+const getPhotos = () => { try { return JSON.parse(localStorage.getItem(K.photos)||"{}"); } catch { return {}; } };
+const setPhotos = p => { try { localStorage.setItem(K.photos, JSON.stringify(p)); return true; } catch { return false; } };
+let auditAnswers = {}, quiz = null;
 
 /* ---------- Google auth + APIs ---------- */
 let tok = null, tokExp = 0;
@@ -161,6 +171,7 @@ async function gapi(url, opt = {}) {
   throw new Error("Google authorization failed.");
 }
 const userinfo = () => gapi("https://www.googleapis.com/oauth2/v3/userinfo");
+const sheetsUrl = id => "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(id);
 async function createSheet(name) {
   const s = await gapi("https://sheets.googleapis.com/v4/spreadsheets", { method: "POST", body: JSON.stringify({ properties: { title: name }, sheets: TABS.map(t => ({ properties: { title: t } })) }) });
   await gapi("https://www.googleapis.com/drive/v3/files/" + s.spreadsheetId, { method: "PATCH", body: JSON.stringify({ appProperties: { optivaQai: "1" } }) });
@@ -171,27 +182,53 @@ async function findSheet() {
   const r = await gapi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=createdTime`);
   return r.files && r.files[0] || null;
 }
+const tabsOk = {};
+async function ensureTabs(id) {   // adds tabs missing in sheets created by older versions
+  if (tabsOk[id]) return;
+  const m = await gapi(sheetsUrl(id) + "?fields=sheets.properties.title");
+  const have = m.sheets.map(s => s.properties.title), miss = TABS.filter(t => !have.includes(t));
+  if (miss.length) await gapi(sheetsUrl(id) + ":batchUpdate", { method: "POST", body: JSON.stringify({ requests: miss.map(t => ({ addSheet: { properties: { title: t } } })) }) });
+  tabsOk[id] = 1;
+}
+async function uploadPhoto(dataUrl, name) {
+  const T = await getToken(), blob = await (await fetch(dataUrl)).blob(), fd = new FormData();
+  fd.append("metadata", new Blob([JSON.stringify({ name, mimeType: "image/jpeg", appProperties: { optivaQai: "photo" } })], { type: "application/json" }));
+  fd.append("file", blob);
+  const r = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { Authorization: "Bearer " + T }, body: fd });
+  if (!r.ok) throw new Error("Photo upload failed");
+  return (await r.json()).id;
+}
+async function uploadPending(u) {
+  const ph = getPhotos();
+  for (const a of u.audits) for (const it of (a.items || [])) if (it.photo && !it.photoId && ph[it.photo]) {
+    it.photoId = await uploadPhoto(ph[it.photo], `Optiva_${a.brandName}_${String(a.createdAt).slice(0, 10)}_${String(it.itemId).slice(0, 4)}.jpg`);
+    it.photoUrl = "https://drive.google.com/file/d/" + it.photoId + "/view"; save();
+  }
+}
 async function pushSheet(u) {
+  await ensureTabs(u.sheetId); await uploadPending(u);
   const rows = {
     Profile: [["username", u.username], ["gmail", u.gmail], ["visualId", u.visualId]],
-    Brands: [["id","name","category","createdAt"], ...u.brands.map(b => [b.id, b.name, b.category, b.createdAt])],
-    Checklists: [["brandId","itemId","title","finalized"], ...Object.entries(u.checklists).flatMap(([bid, r]) => r.items.map(i => [bid, i.id, i.title, r.finalized ? "yes" : "no"]))],
-    Audits: [["id","brandId","brandName","category","score","violations","visualId","createdAt"], ...u.audits.map(a => [a.id, a.brandId, a.brandName, a.category, a.scorePct, a.violations.join(" | "), a.visualId, a.createdAt])]
+    Brands: [["id","name","category","createdAt","qa"], ...u.brands.map(b => [b.id, b.name, b.category, b.createdAt, JSON.stringify(b.qa || [])])],
+    Checklists: [["brandId","itemId","area","title","maxScore","finalized"], ...Object.entries(u.checklists).flatMap(([bid, r]) => r.items.map(i => [bid, i.id, i.area || "General", i.title, i.max || 3, r.finalized ? "yes" : "no"]))],
+    Audits: [["id","brandId","brandName","category","scorePct","got","total","visualId","createdAt"], ...u.audits.map(a => [a.id, a.brandId, a.brandName, a.category, a.scorePct, a.got, a.total, a.visualId, a.createdAt])],
+    AuditItems: [["auditId","itemId","area","title","score","maxScore","photoId","photoUrl"], ...u.audits.flatMap(a => (a.items || []).map(i => [a.id, i.itemId, i.area, i.title, i.score, i.max, i.photoId || "", i.photoUrl || ""]))]
   };
-  const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(u.sheetId)}/values`;
+  const base = sheetsUrl(u.sheetId) + "/values";
   await gapi(base + ":batchClear", { method: "POST", body: JSON.stringify({ ranges: TABS }) });
   await gapi(base + ":batchUpdate", { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data: TABS.map(t => ({ range: t + "!A1", values: rows[t] })) }) });
 }
+const tbl = v => { const h = v[0] || []; return v.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
 async function pullSheet(sheetId) {
-  const r = await gapi(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values:batchGet?` + TABS.map(t => "ranges=" + t).join("&"));
-  const [P, B, C, A] = r.valueRanges.map(v => v.values || []);
-  const prof = Object.fromEntries(P.map(x => [x[0], x[1]]));
-  const checklists = {};
-  C.slice(1).forEach(x => { const c = checklists[x[0]] || (checklists[x[0]] = { items: [], finalized: x[3] === "yes" }); c.items.push({ id: x[1] || uid(), title: x[2] || "" }); });
-  return { prof,
-    brands: B.slice(1).map(x => ({ id: x[0], name: x[1] || "", category: x[2] || "Cafe", createdAt: x[3] || "" })),
-    checklists,
-    audits: A.slice(1).map(x => ({ id: x[0], brandId: x[1] || "", brandName: x[2] || "", category: x[3] || "", scorePct: Number(x[4]) || 0, violations: x[5] ? String(x[5]).split(" | ") : [], visualId: x[6] || "", createdAt: x[7] || "" })) };
+  await ensureTabs(sheetId);
+  const r = await gapi(sheetsUrl(sheetId) + "/values:batchGet?" + TABS.map(t => "ranges=" + t).join("&"));
+  const [P, B, C, A, AI] = r.valueRanges.map(v => v.values || []);
+  const prof = Object.fromEntries(P.map(x => [x[0], x[1]])), checklists = {}, items = {};
+  tbl(C).forEach(x => { const c = checklists[x.brandId] || (checklists[x.brandId] = { items: [], finalized: x.finalized === "yes" }); c.items.push({ id: x.itemId || uid(), area: x.area || "General", title: x.title, max: clamp(x.maxScore || 3, 1, 5) }); });
+  tbl(AI).forEach(x => (items[x.auditId] = items[x.auditId] || []).push({ itemId: x.itemId, area: x.area, title: x.title, score: Number(x.score) || 0, max: Number(x.maxScore) || 1, photo: "", photoId: x.photoId, photoUrl: x.photoUrl }));
+  return { prof, checklists,
+    brands: tbl(B).map(x => { let qa = []; try { qa = JSON.parse(x.qa || "[]"); } catch {} return { id: x.id, name: x.name, category: x.category || "Cafe", createdAt: x.createdAt, qa }; }),
+    audits: tbl(A).map(x => ({ id: x.id, brandId: x.brandId, brandName: x.brandName, category: x.category, scorePct: Number(x.scorePct || x.score) || 0, got: Number(x.got) || 0, total: Number(x.total) || 0, visualId: x.visualId, createdAt: x.createdAt, items: items[x.id] || [] })) };
 }
 let syncing = false;
 async function sync(manual) {
@@ -199,7 +236,7 @@ async function sync(manual) {
   syncing = true; const r0 = u.rev;
   try { await pushSheet(u); if (u.rev === r0) u.dirty = false; save(); }
   catch (e) { if (manual) alert("Sync failed: " + e.message); }
-  syncing = false; updNet();
+  syncing = false; updNet(); renderHistory();
 }
 function touch() { const u = cu(); u.dirty = true; u.rev = (u.rev || 0) + 1; save(); updNet(); sync(); }
 function updNet() {
@@ -228,7 +265,6 @@ function newUser(info, username, sheetId) {
   return { id: info.sub, username, gmail: info.email.toLowerCase(), visualId: genVid(username), sheetId, passHash: "", salt: "", brands: [], checklists: {}, audits: [], dirty: true, rev: 1 };
 }
 function enter(u) { state.users[u.id] = u; state.current = u.id; save(); render(); sync(); }
-
 async function googleIn() {
   const s = $("g-s"); s.textContent = "Opening Google…";
   try {
@@ -274,7 +310,7 @@ async function logIn() {
 }
 function logout() {
   if (cu() && cu().dirty && !confirm("You have unsynced changes. They stay on this device and sync next time. Log out?")) return;
-  state.current = null; tok = null; save();
+  state.current = null; tok = null; quiz = null; save();
   ["main", "logout-btn", "hdr-vid", "sync-btn"].forEach(i => $(i).classList.add("hidden")); $("auth").classList.remove("hidden"); updNet();
 }
 
@@ -289,78 +325,140 @@ function render() {
   refreshBrands(); onBrandChange(); renderHistory(); updNet();
 }
 const brandId = () => $("b-sel").value;
+const curBrand = () => cu().brands.find(x => x.id === brandId());
 function refreshBrands(sel) {
   const s = $("b-sel"); s.innerHTML = cu().brands.map(b => `<option value="${esc(b.id)}">${esc(b.name)} — ${esc(b.category)}</option>`).join("");
   if (sel) s.value = sel;
 }
-function onBrandChange() { auditAnswers = {}; renderChecklist(); renderRun(); }
+function onBrandChange() { auditAnswers = {}; quiz = null; $("quiz-box").innerHTML = ""; renderChecklist(); renderRun(); }
 function createBrand() {
   const name = $("b-name").value.trim(), category = $("b-cat").value; if (!name) return alert("Enter Brand Name.");
-  const b = { id: uid(), name, category, createdAt: new Date().toISOString() };
+  const b = { id: uid(), name, category, createdAt: new Date().toISOString(), qa: [] };
   cu().brands.push(b); $("b-name").value = ""; refreshBrands(b.id); onBrandChange(); touch();
-  $("b-s").textContent = navigator.onLine ? `Brand "${name}" saved.` : "Saved offline — will sync when you are back online.";
+  $("b-s").textContent = navigator.onLine ? `Brand "${name}" saved. Next: Start AI Quiz.` : "Saved offline — will sync when you are back online.";
+}
+
+/* ---------- AI quiz → checklist ---------- */
+async function aiCall(payload) {
+  if (!AI_URL) throw new Error("AI_URL is not set.");
+  if (!navigator.onLine) throw new Error("AI needs an internet connection.");
+  const T = await getToken();
+  const r = await (await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ token: T }, payload)) })).json();
+  if (!r.ok) throw new Error(r.error || "AI error");
+  return r;
+}
+async function startQuiz() {
+  if (!brandId()) return alert("Create and select a brand first.");
+  quiz = { id: brandId(), qa: [], cur: null }; nextQ();
+}
+async function nextQ() {
+  const b = cu().brands.find(x => x.id === quiz.id); showQuiz(null, "AI is preparing the next question…");
+  try {
+    if (quiz.qa.length >= MAXQ) return finishQuiz();
+    const r = await aiCall({ mode: "quiz", brandName: b.name, category: b.category, qa: quiz.qa });
+    if (r.done && quiz.qa.length) return finishQuiz();
+    quiz.cur = { q: r.question, options: r.options || [] }; showQuiz(quiz.cur);
+  } catch (e) { quiz = null; $("quiz-box").innerHTML = ""; $("cl-s").textContent = e.message + " — you can press Use Template instead."; }
+}
+function showQuiz(cur, msg) {
+  const box = $("quiz-box"); box.innerHTML = "";
+  const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.display = "block"; box.appendChild(wrap);
+  const head = document.createElement("div"); head.className = "tag"; head.textContent = `AI Quiz · question ${quiz.qa.length + 1} of up to ${MAXQ}`; wrap.appendChild(head);
+  if (!cur) { const m = document.createElement("div"); m.className = "status"; m.textContent = msg; wrap.appendChild(m); return; }
+  const q = document.createElement("div"); q.style.cssText = "font-weight:700;margin:8px 0"; q.textContent = cur.q; wrap.appendChild(q);
+  const opts = document.createElement("div"); opts.className = "opts"; wrap.appendChild(opts);
+  cur.options.forEach(o => { const b = document.createElement("button"); b.className = "secondary"; b.textContent = o; b.onclick = () => answerQ(o); opts.appendChild(b); });
+  const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Or type your own answer…"; wrap.appendChild(inp);
+  const nb = document.createElement("button"); nb.textContent = "Next"; nb.onclick = () => inp.value.trim() && answerQ(inp.value.trim()); wrap.appendChild(nb);
+  const fb = document.createElement("button"); fb.className = "secondary"; fb.style.marginLeft = "8px"; fb.textContent = "Finish & generate now";
+  fb.onclick = () => quiz.qa.length ? finishQuiz() : alert("Answer at least one question."); wrap.appendChild(fb);
+}
+function answerQ(a) { quiz.qa.push({ q: quiz.cur.q, a: String(a).slice(0, 200) }); nextQ(); }
+async function finishQuiz() {
+  const id = quiz.id, b = cu().brands.find(x => x.id === id); b.qa = quiz.qa; touch();
+  showQuiz(null, "Building an audit plan that covers the whole facility…");
+  try {
+    const r = await aiCall({ mode: "checklist", brandName: b.name, category: b.category, qa: b.qa });
+    const items = (r.items || []).map(i => ({ id: uid(), area: String(i.area || "General").slice(0, 40), title: String(i.title || "").slice(0, 160), max: clamp(i.maxScore, 1, 5) })).filter(i => i.title);
+    if (!items.length) throw new Error("AI returned no items.");
+    cu().checklists[id] = { items, finalized: false }; touch();
+    $("quiz-box").innerHTML = ""; quiz = null; renderChecklist(); renderRun();
+    $("cl-s").textContent = `Draft with ${items.length} scored points generated from the interview. Edit, then Finalize.`;
+  } catch (e) { $("quiz-box").innerHTML = ""; quiz = null; $("cl-s").textContent = e.message + " — answers are saved; start the quiz again or use a template."; }
+}
+function useTemplate() {
+  const id = brandId(); if (!id) return alert("Create and select a brand first.");
+  const b = curBrand();
+  const T = { Cafe: ["Espresso machine & steam wand sanitization","Milk chiller temperature (0-4°C)","Pastry display & allergen labeling","Cup/lid storage hygiene"],
+    Restaurant: ["Cold room & freezer temperature verification","Raw vs cooked food separation","Staff handwashing & PPE compliance","Prep table & utensil sanitizer check"],
+    "Center Kitchen": ["Bulk cooking & rapid cooling logs","Batch traceability & FIFO labeling","Loading dock & transport hygiene","Pest control & waste disposal check"],
+    Factory: ["CCP monitoring & calibration records","Foreign material & allergen control","SSOP sanitation check","Finished goods release verification"] };
+  cu().checklists[id] = { items: (T[b.category] || T.Restaurant).map(t => ({ id: uid(), area: "General", title: t, max: 3 })), finalized: false };
+  touch(); renderChecklist(); renderRun(); $("cl-s").textContent = "Template draft loaded. Edit, then Finalize.";
 }
 
 /* ---------- checklist ---------- */
 const cur = () => cu().checklists[brandId()];
-async function aiTest() {
-  const id = brandId(); if (!id) return alert("Create and select a brand first.");
-  const b = cu().brands.find(x => x.id === id); let titles = [], src = "Gemini";
-  $("cl-s").textContent = "Generating…";
-  if (AI_URL && navigator.onLine) {
-    try {
-      const T = await getToken();
-      const r = await (await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: T, brandName: b.name, category: b.category }) })).json();
-      if (r.ok && Array.isArray(r.items)) titles = r.items;
-    } catch {}
-  }
-  if (!titles.length) {
-    src = "built-in template";
-    const T = { Cafe: ["Espresso machine & steam wand sanitization","Milk chiller temperature (0-4°C)","Pastry display & allergen labeling","Cup/lid storage hygiene"],
-      Restaurant: ["Cold room & freezer temperature verification","Raw vs cooked food separation","Staff handwashing & PPE compliance","Prep table & utensil sanitizer check"],
-      "Center Kitchen": ["Bulk cooking & rapid cooling logs","Batch traceability & FIFO labeling","Loading dock & transport hygiene","Pest control & waste disposal check"],
-      Factory: ["CCP monitoring & calibration records","Foreign material & allergen control","SSOP sanitation check","Finished goods release verification"] };
-    titles = T[b.category] || T.Restaurant;
-  }
-  cu().checklists[id] = { items: titles.map(t => ({ id: uid(), title: String(t) })), finalized: false };
-  touch(); renderChecklist(); renderRun(); $("cl-s").textContent = `Draft generated (${src}). Edit items, then Finalize.`;
-}
 function renderChecklist() {
   const r = cur() || { items: [], finalized: false };
-  $("cl-list").innerHTML = r.items.map((it, i) => `<div class="row"><input type="text" value="${esc(it.title)}" placeholder="Checklist item…" oninput="editTitle(${i},this.value)"/><button class="secondary" onclick="delItem(${i})">✕</button></div>`).join("");
-  $("cl-s").textContent = r.items.length ? (r.finalized ? "Status: FINALIZED" : "Status: DRAFT (not finalized)") : "No checklist yet. Click AI Test to generate.";
+  $("cl-list").innerHTML = r.items.map((it, i) => `<div class="row"><input type="text" style="max-width:130px;flex:none" value="${esc(it.area || "General")}" placeholder="Area" oninput="editItem(${i},'area',this.value)"/><input type="text" value="${esc(it.title)}" placeholder="Checklist point…" oninput="editItem(${i},'title',this.value)"/><select title="Max score" onchange="editItem(${i},'max',this.value)">${[1,2,3,4,5].map(n => `<option ${n === (it.max || 3) ? "selected" : ""}>${n}</option>`).join("")}</select><button class="secondary" onclick="delItem(${i})">✕</button></div>`).join("");
+  $("cl-s").textContent = r.items.length ? (r.finalized ? "Status: FINALIZED" : "Status: DRAFT (not finalized)") + ` · ${r.items.length} points · max ${r.items.reduce((s, i) => s + (i.max || 3), 0)} pts` : "No checklist yet. Click Start AI Quiz.";
 }
 function ensure() { const id = brandId(); if (!id) return null; return cu().checklists[id] || (cu().checklists[id] = { items: [], finalized: false }); }
-function addItem() { const r = ensure(); if (!r) return alert("Create and select a brand first."); r.items.push({ id: uid(), title: "" }); r.finalized = false; touch(); renderChecklist(); renderRun(); }
-function editTitle(i, v) { const r = cur(); if (!r || !r.items[i]) return; r.items[i].title = v; r.finalized = false; touch(); $("cl-s").textContent = "Status: DRAFT (not finalized)"; renderRun(); }
+function addItem() { const r = ensure(); if (!r) return alert("Create and select a brand first."); r.items.push({ id: uid(), area: "General", title: "", max: 3 }); r.finalized = false; touch(); renderChecklist(); renderRun(); }
+function editItem(i, f, v) { const r = cur(); if (!r || !r.items[i]) return; r.items[i][f] = f === "max" ? clamp(v, 1, 5) : v; r.finalized = false; touch(); if (f === "max") renderChecklist(); renderRun(); }
 function delItem(i) { const r = cur(); if (!r) return; r.items.splice(i, 1); r.finalized = false; touch(); renderChecklist(); renderRun(); }
 function finalize() {
   const r = cur(); if (!r || !r.items.length) return alert("Generate or add checklist items first.");
   r.items = r.items.filter(i => i.title.trim()); if (!r.items.length) return alert("Checklist is empty.");
   r.finalized = true; touch(); renderChecklist(); renderRun();
-  $("cl-s").textContent = navigator.onLine ? "Status: FINALIZED & saved." : "FINALIZED — saved offline, will sync later.";
+  $("cl-s").textContent += navigator.onLine ? " · saved." : " · saved offline, will sync later.";
 }
 
-/* ---------- audit ---------- */
+/* ---------- audit: score every point, attach photo for violations ---------- */
+function compress(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .65)); };
+    img.onerror = rej; img.src = url;
+  });
+}
 function renderRun() {
   const r = cur(), box = $("run-list");
-  box.innerHTML = r && r.finalized ? r.items.map(it => `<label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${auditAnswers[it.id] ? "checked" : ""}/> <span style="color:var(--text);font-size:13px">${esc(it.title)}</span></label>`).join("")
-    : `<div class="status">Finalize a checklist for this brand to run an audit.</div>`;
-  box.querySelectorAll("input[type=checkbox]").forEach(el => el.onchange = () => { auditAnswers[el.dataset.id] = el.checked; });
+  if (!(r && r.finalized)) { box.innerHTML = `<div class="status">Finalize a checklist for this brand to run an audit.</div>`; return; }
+  box.innerHTML = r.items.map((it, i) => {
+    const max = it.max || 3, a = auditAnswers[it.id] || {}, bad = a.score != null && a.score < max;
+    return `<div class="row"><div style="flex:1;min-width:200px"><span class="tag">${esc(it.area || "General")}</span><div style="font-size:13px">${esc(it.title)}</div></div>
+      <select data-i="${i}" class="sc"><option value="">—</option>${Array.from({ length: max + 1 }, (_, n) => `<option value="${n}" ${a.score === n ? "selected" : ""}>${n} / ${max}</option>`).join("")}</select>
+      ${bad ? `<label class="badge" style="cursor:pointer">📷 ${a.photoData ? "Retake" : "Photo"}<input type="file" accept="image/*" capture="environment" class="hidden ph" data-i="${i}"/></label>${a.photoData ? `<img class="thumb" src="${esc(a.photoData)}"/>` : ""}` : ""}</div>`;
+  }).join("");
+  box.querySelectorAll("select.sc").forEach(el => el.onchange = () => { const it = r.items[el.dataset.i]; const a = auditAnswers[it.id] = auditAnswers[it.id] || {}; a.score = el.value === "" ? null : Number(el.value); if (a.score == null || a.score >= (it.max || 3)) delete a.photoData; renderRun(); });
+  box.querySelectorAll("input.ph").forEach(el => el.onchange = async () => { const f = el.files[0]; if (!f) return; try { auditAnswers[r.items[el.dataset.i].id].photoData = await compress(f); renderRun(); } catch { alert("Could not read the photo."); } });
 }
 function submitAudit() {
   const r = cur(); if (!r || !r.finalized) return alert("Finalize the checklist first.");
-  const b = cu().brands.find(x => x.id === brandId()), total = r.items.length;
-  const ok = r.items.filter(i => auditAnswers[i.id]).length, violations = r.items.filter(i => !auditAnswers[i.id]).map(i => i.title);
-  const a = { id: uid(), visualId: cu().visualId, brandId: b.id, brandName: b.name, category: b.category, scorePct: Math.round(ok / total * 100), violations, createdAt: new Date().toISOString() };
+  const left = r.items.filter(i => !auditAnswers[i.id] || auditAnswers[i.id].score == null).length;
+  if (left) return alert(`Score every point first (${left} left).`);
+  const b = curBrand(), photos = getPhotos(); let full = false;
+  const items = r.items.map(i => {
+    const a = auditAnswers[i.id], max = i.max || 3; let key = "";
+    if (a.photoData && a.score < max) { key = "p_" + uid(); photos[key] = a.photoData; }
+    return { itemId: i.id, area: i.area || "General", title: i.title, score: a.score, max, photo: key, photoId: "", photoUrl: "" };
+  });
+  if (!setPhotos(photos)) { full = true; items.forEach(i => i.photo = ""); }
+  const got = items.reduce((s, i) => s + i.score, 0), total = items.reduce((s, i) => s + i.max, 0), bad = items.filter(i => i.score < i.max);
+  const a = { id: uid(), visualId: cu().visualId, brandId: b.id, brandName: b.name, category: b.category, got, total, scorePct: Math.round(got / total * 100), createdAt: new Date().toISOString(), items };
   cu().audits.unshift(a); auditAnswers = {}; renderRun(); renderHistory(); touch();
-  $("a-sum").textContent = `Compliance Score: ${a.scorePct}% (${ok}/${total} passed) • Violations: ${violations.length}`;
-  $("a-vio").textContent = violations.length ? "Violations: " + violations.join(" | ") : "No violations recorded.";
+  $("a-sum").textContent = `Compliance Score: ${a.scorePct}% (${got}/${total} pts) • Violations: ${bad.length}`;
+  $("a-vio").textContent = (bad.length ? "Violations: " + bad.map(i => `${i.title} (${i.score}/${i.max})`).join(" | ") : "No violations recorded.") + (full ? " ⚠ Device storage full: photos were not saved." : "");
 }
 function renderHistory() {
-  const logs = cu() ? cu().audits : [];
-  $("hist").innerHTML = logs.length ? logs.map(a => `<div class="row" style="justify-content:space-between"><div><b>${esc(a.brandName)}</b> (${esc(a.category)})<br/><small style="color:var(--muted)">${esc(new Date(a.createdAt).toLocaleString())} • ${esc(a.visualId)}${a.violations.length ? " • " + a.violations.length + " violation(s)" : ""}</small></div><b>${Number(a.scorePct)}%</b></div>`).join("")
-    : `<div class="status">No audit logs yet.</div>`;
+  const logs = cu() ? cu().audits : [], ph = getPhotos();
+  $("hist").innerHTML = logs.length ? logs.map(a => {
+    const bad = (a.items || []).filter(i => i.score < i.max);
+    return `<div class="row" style="justify-content:space-between"><div><b>${esc(a.brandName)}</b> (${esc(a.category)})<br/><small style="color:var(--muted)">${esc(new Date(a.createdAt).toLocaleString())} • ${esc(a.visualId)} • ${Number(a.got)}/${Number(a.total)} pts • ${bad.length} violation(s)</small></div><b>${Number(a.scorePct)}%</b>
+      ${bad.map(i => `<div class="vio">${esc(i.area)}: ${esc(i.title)} — <b>${Number(i.score)}/${Number(i.max)}</b> ${ph[i.photo] ? `<img class="thumb" src="${esc(ph[i.photo])}"/>` : ""}${i.photoUrl ? ` <a style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(i.photoUrl)}">📷 Drive</a>` : ""}</div>`).join("")}</div>`;
+  }).join("") : `<div class="status">No audit logs yet.</div>`;
 }
 
 /* ---------- settings ---------- */
